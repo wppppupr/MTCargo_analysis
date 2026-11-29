@@ -24,6 +24,14 @@ import pickle
 import warnings
 from pathlib import Path
 
+import sys as _sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+for _p in (str(_REPO_ROOT), str(_REPO_ROOT / "analysis"), str(_REPO_ROOT / "legacy")):
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
+
 import h5py
 import numpy as np
 import pandas as pd
@@ -35,7 +43,7 @@ import verify_cos_decomposition as vcd
 
 warnings.filterwarnings("ignore")
 
-CURRENT_DIR = Path(__file__).resolve().parent
+CURRENT_DIR = _REPO_ROOT
 ROOT_DIR = vcd.ROOT_DIR
 OUT_DIRS = [
     CURRENT_DIR / "figure" / "per_point_v_dot_u",

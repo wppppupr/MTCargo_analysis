@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 import sys as _sys
 from pathlib import Path as _Path
-_ROOT = str(_Path(__file__).resolve().parent.parent)
-if _ROOT not in _sys.path:
-    _sys.path.insert(0, _ROOT)
+_ROOT = _Path(__file__).resolve().parent.parent
+for _p in (str(_ROOT), str(_ROOT / "analysis"), str(_ROOT / "legacy")):
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
 
 """
 quantify_k1_and_excess_pinning.py
@@ -33,7 +34,7 @@ from calc_and_plot_kl_decomposition import solve_kappa1_from_m1
 
 warnings.filterwarnings("ignore")
 
-CURRENT_DIR = Path(__file__).resolve().parent
+CURRENT_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = vcd.ROOT_DIR
 OUT_DIRS = [
     CURRENT_DIR / "figure" / "per_point_v_dot_u",
