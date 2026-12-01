@@ -5,14 +5,14 @@ from style import get_bead_style
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 U_CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/per_point_cos_effective_potential_summary.csv"),
     ROOT / "figure" / "per_point_v_dot_u" / "per_point_cos_effective_potential_summary.csv",
     ROOT / "figure" / "per_point_cos_effective_potential_summary.csv",
-    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/per_point_cos_effective_potential_summary.csv"),
 ]
 GVM_CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/gvm_moments_and_potential_summary.csv"),
     ROOT / "figure" / "per_point_v_dot_u" / "gvm_moments_and_potential_summary.csv",
     ROOT / "figure" / "gvm_moments_and_potential_summary.csv",
-    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/gvm_moments_and_potential_summary.csv"),
 ]
 
 

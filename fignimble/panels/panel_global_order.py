@@ -5,10 +5,10 @@ from style import METRIC_PALETTE
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/global_order/global_nematic_polar_order_summary.csv"),
     ROOT / "figure" / "global_order" / "global_nematic_polar_order_summary.csv",
     ROOT / "figure" / "global_nematic_polar_order_summary.csv",
     ROOT / "global_nematic_polar_order_summary.csv",
-    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/global_order/global_nematic_polar_order_summary.csv"),
 ]
 
 

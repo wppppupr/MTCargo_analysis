@@ -13,10 +13,10 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/data_processing_inequality_summary.csv"),
+    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/per_point_v_dot_u/data_processing_inequality_summary.csv"),
     ROOT / "figure" / "per_point_v_dot_u" / "data_processing_inequality_summary.csv",
     ROOT / "data_processing_inequality_summary.csv",
-    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/per_point_v_dot_u/data_processing_inequality_summary.csv"),
-    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/data_processing_inequality_summary.csv"),
 ]
 
 

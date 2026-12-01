@@ -5,9 +5,9 @@ from style import get_bead_style
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/per_point_c_histogram_summary.csv"),
     ROOT / "figure" / "per_point_v_dot_u" / "per_point_c_histogram_summary.csv",
     ROOT / "figure" / "per_point_c_histogram_summary.csv",
-    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/per_point_c_histogram_summary.csv"),
 ]
 
 

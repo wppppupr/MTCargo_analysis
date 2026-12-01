@@ -10,10 +10,10 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/bg_angular_correlation/bg_angular_correlation_length_summary.csv"),
     ROOT / "figure" / "bg_angular_correlation" / "bg_angular_correlation_length_summary.csv",
     ROOT / "figure" / "bg_angular_correlation_length_summary.csv",
     ROOT / "bg_angular_correlation_length_summary.csv",
-    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/bg_angular_correlation/bg_angular_correlation_length_summary.csv"),
 ]
 
 

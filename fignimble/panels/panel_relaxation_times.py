@@ -5,10 +5,10 @@ from style import COLOR_MT, COLOR_CARGO, COLOR_TOTAL
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
-    ROOT / "figure" / "msd" / "msd_kl_relaxation_reconstruction_summary.csv",
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/msd/msd_kl_relaxation_reconstruction_summary.csv"),
-    ROOT / "figure" / "lagrangian_flow_autocorr" / "lagrangian_u_bar_autocorr_summary.csv",
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/lagrangian_flow_autocorr/lagrangian_u_bar_autocorr_summary.csv"),
+    ROOT / "figure" / "msd" / "msd_kl_relaxation_reconstruction_summary.csv",
+    ROOT / "figure" / "lagrangian_flow_autocorr" / "lagrangian_u_bar_autocorr_summary.csv",
 ]
 
 

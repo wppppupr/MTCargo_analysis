@@ -9,7 +9,11 @@ except ImportError:
     is_dark = lambda: False
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-CSV_PATH = ROOT / "figure" / "msd" / "msd300_and_slope_summary.csv"
+CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/msd/msd300_and_slope_summary.csv"),
+    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/msd/msd300_and_slope_summary.csv"),
+    ROOT / "figure" / "msd" / "msd300_and_slope_summary.csv",
+]
 
 
 def draw(fig):
@@ -17,7 +21,15 @@ def draw(fig):
     ax_msd = fig.add_subplot(111)
     ax_slope = ax_msd.twinx()
 
-    df = pd.read_csv(CSV_PATH).sort_values("diameter_um")
+    csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
+    if csv_path is None:
+        ax_msd.text(0.5, 0.5, "Missing:\nmsd300_and_slope_summary.csv\nRun analysis/calc_msd.py",
+                    ha="center", va="center", transform=ax_msd.transAxes)
+        ax_msd.set_axis_off()
+        ax_slope.set_axis_off()
+        return
+
+    df = pd.read_csv(csv_path).sort_values("diameter_um")
     d_vals = df["diameter_um"].to_numpy(dtype=float)
 
     msd300_mean = df["msd_300s_mean_um2"].to_numpy(dtype=float)

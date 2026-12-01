@@ -11,10 +11,10 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/kl_angle_histograms_B36.csv"),
+    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/per_point_v_dot_u/kl_angle_histograms_B36.csv"),
     ROOT / "figure" / "per_point_v_dot_u" / "kl_angle_histograms_B36.csv",
     ROOT / "kl_angle_histograms_B36.csv",
-    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/per_point_v_dot_u/kl_angle_histograms_B36.csv"),
-    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/kl_angle_histograms_B36.csv"),
 ]
 
 

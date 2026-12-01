@@ -10,10 +10,10 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/ngp/NGP_summary_2d.csv"),
     ROOT / "figure" / "ngp" / "NGP_summary_2d.csv",
     ROOT / "figure" / "NGP_summary_2d.csv",
     ROOT / "NGP_summary_2d.csv",
-    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/ngp/NGP_summary_2d.csv"),
 ]
 
 

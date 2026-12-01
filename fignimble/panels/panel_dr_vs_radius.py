@@ -3,19 +3,24 @@ import pandas as pd
 import matplotlib.ticker as ticker
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-CSV_PATH = ROOT / "figure" / "msad" / "dr_vs_cargo_radius_summary.csv"
+CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/msad/dr_vs_cargo_radius_summary.csv"),
+    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/msad/dr_vs_cargo_radius_summary.csv"),
+    ROOT / "figure" / "msad" / "dr_vs_cargo_radius_summary.csv",
+]
 
 
 def draw(fig):
     """Draw rotational diffusion Dr vs cargo radius Rc."""
     ax = fig.add_subplot(111)
-    if not CSV_PATH.exists():
-        ax.text(0.5, 0.5, f"Missing:\n{CSV_PATH.name}\nRun analysis/calc_msad.py",
+    csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
+    if csv_path is None:
+        ax.text(0.5, 0.5, "Missing:\ndr_vs_cargo_radius_summary.csv\nRun analysis/calc_msad.py",
                 ha="center", va="center", transform=ax.transAxes)
         ax.set_axis_off()
         return
 
-    df = pd.read_csv(CSV_PATH).sort_values("radius_um")
+    df = pd.read_csv(csv_path).sort_values("radius_um")
     rc_arr = df["radius_um"].to_numpy(dtype=float)
     dr_arr = df["Dr_4_40s_ens_rad2_s"].to_numpy(dtype=float)
 

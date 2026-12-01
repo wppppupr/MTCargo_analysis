@@ -5,8 +5,8 @@ from style import get_bead_style
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
-    ROOT / "figure" / "lagrangian_flow_autocorr" / "lagrangian_u_bar_autocorr_curves.csv",
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/lagrangian_flow_autocorr/lagrangian_u_bar_autocorr_curves.csv"),
+    ROOT / "figure" / "lagrangian_flow_autocorr" / "lagrangian_u_bar_autocorr_curves.csv",
 ]
 
 

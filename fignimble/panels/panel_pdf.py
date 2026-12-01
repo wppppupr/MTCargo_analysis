@@ -10,10 +10,10 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/displacement/displacement_pdf_norm_tau100s_summary.csv"),
     ROOT / "figure" / "displacement" / "displacement_pdf_norm_tau100s_summary.csv",
     ROOT / "figure" / "displacement_pdf_norm_tau100s_summary.csv",
     ROOT / "displacement_pdf_norm_tau100s_summary.csv",
-    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/displacement/displacement_pdf_norm_tau100s_summary.csv"),
 ]
 
 

@@ -10,8 +10,8 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
-    ROOT / "figure" / "msd" / "msd_kl_relaxation_curves.csv",
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/msd/msd_kl_relaxation_curves.csv"),
+    ROOT / "figure" / "msd" / "msd_kl_relaxation_curves.csv",
 ]
 
 

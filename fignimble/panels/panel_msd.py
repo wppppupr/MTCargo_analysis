@@ -9,13 +9,23 @@ except ImportError:
     is_dark = lambda: False
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-CSV_PATH = ROOT / "figure" / "msd" / "msd_pooled_mean_iqr_summary.csv"
+CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/msd/msd_pooled_mean_iqr_summary.csv"),
+    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/msd/msd_pooled_mean_iqr_summary.csv"),
+    ROOT / "figure" / "msd" / "msd_pooled_mean_iqr_summary.csv",
+]
 
 
 def draw(fig):
     """Draw pooled ensemble-mean MSD with bootstrap 95% CI."""
     ax = fig.add_subplot(111)
-    df = pd.read_csv(CSV_PATH)
+    csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
+    if csv_path is None:
+        ax.text(0.5, 0.5, "Missing:\nmsd_pooled_mean_iqr_summary.csv\nRun analysis/calc_msd.py",
+                ha="center", va="center", transform=ax.transAxes)
+        ax.set_axis_off()
+        return
+    df = pd.read_csv(csv_path)
 
     for d_um, grp in df.groupby("diameter_um", sort=True):
         grp = grp[grp["n_active_particles"] >= 2].sort_values("lag_time_s")
