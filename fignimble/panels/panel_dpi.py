@@ -87,11 +87,11 @@ def draw(fig):
         )
 
     handles = [
-        Patch(facecolor="#ffcccc", alpha=0.35, edgecolor="none", label=r"Forbidden ($D_{\mathrm{KL}} > D_{\mathrm{MT}}$)"),
+        Patch(facecolor="#ffcccc", alpha=0.35, edgecolor="none", label=r"Forbidden ($D^\mathrm{c}_{\mathrm{KL}} > D^\mathrm{MT}_{\mathrm{KL}}$)"),
         Line2D([0], [0], color=col_dmt, linestyle="--", marker="o", markersize=4.5,
-               markerfacecolor=bg_col, markeredgecolor=col_dmt, label=r"$D_{\mathrm{MT}}$ (Virtual MT footprint)"),
+               markerfacecolor=bg_col, markeredgecolor=col_dmt, label=r"$D^\mathrm{MT}_{\mathrm{KL}}$ (Virtual MT footprint)"),
         Line2D([0], [0], color=col_dkl, linestyle="-", marker="o", markersize=4.5,
-               markerfacecolor=col_dkl, markeredgecolor=edge_col, label=r"$D_{\mathrm{KL}}$ (Observed cargo, 95% CI)"),
+               markerfacecolor=col_dkl, markeredgecolor=edge_col, label=r"$D^\mathrm{c}_{\mathrm{KL}}$ (Observed cargo, 95% CI)"),
         Line2D([0], [0], color=ref_col, linestyle="-.", alpha=0.7, label=r"$R_c / \xi = 1$"),
     ]
 

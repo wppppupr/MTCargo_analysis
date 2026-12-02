@@ -67,7 +67,7 @@ def draw(fig):
 
     line_color = "white" if is_dark() else "#222222"
     ax.axvline(1.0, color=line_color, linestyle="--", zorder=2, label=r"$R / \xi = 1$")
-    ax.set_xlabel(r"Normalized Window Radius $R / \xi$")
+    ax.set_xlabel(r"Normalized Window Radius $R_w / \xi$")
     ax.set_ylabel(r"Variance $\chi_\Phi(R)$")
     ax.legend(loc="upper right", framealpha=0.9, markerscale=0.85, handlelength=1.5)
     ax.set_xlim(0, 10.0)

@@ -50,7 +50,7 @@ def draw(fig):
     ax.axvline(1.0, color=ref_color, linestyle="--", alpha=0.7, label=r"$R / \xi = 1$")
     ax.set_xlim(0.0, 10.0)
     ax.set_ylim(0.0, 1.05)
-    ax.set_xlabel(r"Normalized Window Radius $R / \xi$")
+    ax.set_xlabel(r"Normalized Window Radius $R_w / \xi$")
     ax.set_ylabel(r"Local Polar Order $\Phi(R)$")
     #ax.legend(loc="upper right", framealpha=0.9, markerscale=0.85, handlelength=1.4)
     #ax.grid(True, linestyle="--", alpha=0.35)

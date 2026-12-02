@@ -25,16 +25,16 @@ def draw(fig):
     x = df["rc_over_xi"].to_numpy(dtype=float)
 
     series = [
-        ("D_KL_total", "D_KL_total_ci_low", "D_KL_total_ci_high", COLOR_CARGO, "o", "-", r"$D_{\mathrm{KL}}^{\mathrm{total}}$"),
-        ("D_KL_1_polar", "D_KL_1_ci_low", "D_KL_1_ci_high", COLOR_POLAR, "s", "--", r"$D_{\mathrm{KL}}^{(1)}$ (polar)"),
-        ("D_KL_2_nematic", "D_KL_2_ci_low", "D_KL_2_ci_high", COLOR_NEMATIC, "^", "-.", r"$D_{\mathrm{KL}}^{(2)}$ (nematic)"),
-        ("Delta_D_ge3_residual", "Delta_D_ge3_ci_low", "Delta_D_ge3_ci_high", COLOR_RESIDUAL, "D", ":", r"$\Delta D_{\geq 3}$ (residual)"),
+        ("D_KL_total", "D_KL_total_ci_low", "D_KL_total_ci_high", COLOR_CARGO, "o", "-", r"$D_{\mathrm{KL}}^{\mathrm{c, total}}$"),
+        ("D_KL_1_polar", "D_KL_1_ci_low", "D_KL_1_ci_high", COLOR_POLAR, "s", "--", r"$D_{\mathrm{KL}}^{\mathrm{c, (1)}}$ (polar)"),
+        ("D_KL_2_nematic", "D_KL_2_ci_low", "D_KL_2_ci_high", COLOR_NEMATIC, "^", "-.", r"$D_{\mathrm{KL}}^{\mathrm{c, (2)}}$ (nematic)"),
+        ("Delta_D_ge3_residual", "Delta_D_ge3_ci_low", "Delta_D_ge3_ci_high", COLOR_RESIDUAL, "D", ":", r"$\Delta D_{\mathrm{KL}}^{\mathrm{c, (\geq 3)}}$ (residual)"),
     ]
 
     x_lock = 45.0 * np.pi / 512.0
     x_bulk = 45.0 * np.pi / 128.0
-    ax.axvline(x_lock, color="#888888", linestyle=":", alpha=0.7, zorder=1, label=r"$x_{\mathrm{lock}} \approx 0.28$")
-    ax.axvline(x_bulk, color="#888888", linestyle="-.", alpha=0.7, zorder=1, label=r"$x_{\mathrm{bulk}} \approx 1.10$")
+    #ax.axvline(x_lock, color="#888888", linestyle=":", alpha=0.7, zorder=1, label=r"$x_{\mathrm{lock}} \approx 0.28$")
+    ax.axvline(1.0, color="#888888", linestyle="-.", alpha=0.7, zorder=1, label=r"$R_c/\xi = 1.0$")
 
     for col_val, col_lo, col_hi, color, marker, ls, label in series:
         y = df[col_val].to_numpy(dtype=float)

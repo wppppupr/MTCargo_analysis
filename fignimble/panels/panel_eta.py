@@ -117,12 +117,12 @@ def draw(fig, yscale="linear"):
 
     handles = [
         Line2D([0], [0], color=line_col, linestyle="-", marker="o", markersize=4.5,
-               markerfacecolor="#7f7f7f", markeredgecolor=edge_col, label=r"$\eta = D_{\mathrm{KL}} / D_{\mathrm{MT}}$ (95% CI)"),
+               markerfacecolor="#7f7f7f", markeredgecolor=edge_col, label=r"$\eta = D^\mathrm{c}_{\mathrm{KL}} / D^\mathrm{MT}_{\mathrm{KL}}$ (95% CI)"),
         Line2D([0], [0], color=ref_col, linestyle="-.", alpha=0.7, label=r"$R_c / \xi = 1$"),
     ]
 
     ax.set_xscale("log")
     ax.set_xlim(0.045, 3.6)
     ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
-    ax.set_ylabel(r"Information Transfer Efficiency $\eta = D_{\mathrm{KL}} / D_{\mathrm{MT}}$")
+    ax.set_ylabel(r"Information Transfer Efficiency $\eta = D^\mathrm{c}_{\mathrm{KL}} / D^\mathrm{MT}_{\mathrm{KL}}$")
     ax.legend(handles=handles, loc="upper center", framealpha=0.88, markerscale=0.85, handlelength=1.4)
