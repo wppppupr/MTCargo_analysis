@@ -1,6 +1,7 @@
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from matplotlib.lines import Line2D
 from style import get_bead_style
 
 try:
@@ -13,6 +14,15 @@ CSV_CANDIDATES = [
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/msd/msd_kl_relaxation_curves.csv"),
     ROOT / "figure" / "msd" / "msd_kl_relaxation_curves.csv",
 ]
+
+
+def _fmt_diam(d_um: float) -> str:
+    v = float(d_um)
+    if abs(v - 5.0) < 0.05:
+        return "5.0"
+    if abs(v - 20.0) < 0.5:
+        return "20"
+    return f"{v:.2f}"
 
 
 def draw_msd_kl(fig, bead_name: str, show_xlabel: bool = True, show_ylabel: bool = True):
@@ -56,5 +66,24 @@ def draw_msd_kl(fig, bead_name: str, show_xlabel: bool = True, show_ylabel: bool
         ax.set_xlabel(r"Lag time $\Delta t$ [s]")
     if show_ylabel:
         ax.set_ylabel(r"MSD [$\mu\mathrm{m}^2$]")
-    #ax.legend(loc="lower right", framealpha=0.88, markerscale=0.85, handlelength=1.4)
+
+    edge_col = "white" if is_dark() else "#222222"
+    bg_col = "black" if is_dark() else "white"
+    badge_handle = Line2D(
+        [0], [0],
+        marker=marker, linestyle="none", markersize=4.8,
+        markerfacecolor=color, markeredgecolor=edge_col,
+        label=rf"{_fmt_diam(d_um)} $\mu$m",
+    )
+    ax.legend(
+        handles=[badge_handle],
+        loc="upper left",
+        frameon=True,
+        facecolor=bg_col,
+        edgecolor=color,
+        framealpha=0.90,
+        handlelength=1.0,
+        handletextpad=0.45,
+        borderpad=0.35,
+    )
     #ax.grid(True, which="both", linestyle="--", alpha=0.35)

@@ -50,4 +50,4 @@ def draw(fig):
     ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
     ax.set_ylabel(r"Relaxation Time $\tau$ [s]")
     ax.legend(loc="best", framealpha=0.88, markerscale=0.85, handlelength=1.4)
-    ax.grid(True, which="both", linestyle="--", alpha=0.35)
+    #ax.grid(True, which="both", linestyle="--", alpha=0.35)

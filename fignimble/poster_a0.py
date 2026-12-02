@@ -38,7 +38,7 @@ fig.panel("panels/panel_bg_angular_correlation_cr.py", x=433, y=616.1, w=192, h=
 fig.panel("panels/panel_xi_vs_radius.py",              x=534.5, y=620.4, w=86,  h=85.7, label=None)
 fig.panel("panels/panel_local_polar.py",               x=632, y=620.4, w=192, h=127, label=None)
 fig.panel("panels/panel_local_polar_variance.py",      x=433, y=739.1, w=192, h=104, label=None)
-fig.panel("panels/panel_global_order.py",              x=728, y=616.1, w=95, h=61.2, label=None, texts={"ax0.ylabel": "Polar Order $\\Phi_{\\mathrm{gl}}$", "ax1.ylabel": "Nematic Order $S_{\\mathrm{gl}}$"})
+fig.panel("panels/panel_global_order.py",              x=728, y=616.1, w=95, h=61.2, label=None)
 
 # ------------------------------------------------------------------
 # Card 3: Quasi-Potential & GvM Alignment Model

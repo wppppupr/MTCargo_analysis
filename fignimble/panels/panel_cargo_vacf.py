@@ -44,5 +44,5 @@ def draw(fig):
     ax.set_ylim(-0.2, 1.05)
     ax.set_xlabel(r"Lag time $\tau$ [s]")
     ax.set_ylabel(r"Cargo Velocity ACF $C_{\mathbf{v}}(\tau)$")
-    ax.legend(loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4)
-    ax.grid(True, linestyle="--", alpha=0.35)
+    #ax.legend(loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4)
+    #ax.grid(True, linestyle="--", alpha=0.35)

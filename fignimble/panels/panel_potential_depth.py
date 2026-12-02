@@ -1,0 +1,272 @@
+"""Effective potential well depth Delta U_eff vs dimensionless radius R_c / xi."""
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from matplotlib.lines import Line2D
+
+try:
+    from style import (
+        COLOR_CARGO,
+        COLOR_NEMATIC,
+        COLOR_POLAR,
+        COLOR_TOTAL,
+        get_bead_style,
+    )
+except ImportError:  # pragma: no cover
+    from fignimble.style import (
+        COLOR_CARGO,
+        COLOR_NEMATIC,
+        COLOR_POLAR,
+        COLOR_TOTAL,
+        get_bead_style,
+    )
+
+try:
+    from fignimble import is_dark
+except ImportError:
+    def is_dark():
+        return False
+
+
+ROOT = Path(__file__).resolve().parents[2]
+CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/per_point_delta_U_vs_rc_xi.csv"),
+    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/per_point_v_dot_u/per_point_delta_U_vs_rc_xi.csv"),
+    ROOT / "figure" / "per_point_v_dot_u" / "per_point_delta_U_vs_rc_xi.csv",
+]
+DECOMP_CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/effective_potential_depth_summary.csv"),
+    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/per_point_v_dot_u/effective_potential_depth_summary.csv"),
+    ROOT / "figure" / "per_point_v_dot_u" / "effective_potential_depth_summary.csv",
+]
+
+
+def _resolve_csv(candidates):
+    return next((p for p in candidates if p.exists()), None)
+
+
+def _fmt_diam(d_um: float) -> str:
+    v = float(d_um)
+    if abs(v - 5.0) < 0.05:
+        return "5.0"
+    if abs(v - 20.0) < 0.5:
+        return "20"
+    return f"{v:.2f}"
+
+
+def source_data(yscale="linear", show_fit=True):
+    csv_path = _resolve_csv(CSV_CANDIDATES)
+    if csv_path is None:
+        return pd.DataFrame()
+    return pd.read_csv(csv_path).sort_values("rc_over_xi").reset_index(drop=True)
+
+
+def draw(fig, yscale="linear", show_fit=True):
+    """Draw empirical Delta U_tilde_eff vs R_c / xi with optional exponential decay fit."""
+    ax = fig.add_subplot(111)
+    csv_path = _resolve_csv(CSV_CANDIDATES)
+    if csv_path is None:
+        ax.text(
+            0.5, 0.5,
+            "Missing:\nper_point_delta_U_vs_rc_xi.csv",
+            ha="center", va="center", transform=ax.transAxes,
+        )
+        ax.set_axis_off()
+        return
+
+    df = pd.read_csv(csv_path).sort_values("rc_over_xi").reset_index(drop=True)
+    dark = is_dark()
+    edge_col = "white" if dark else "#222222"
+    ref_col = "#bbbbbb" if dark else "#555555"
+    line_col = "#aaaaaa" if dark else "#444444"
+    bg_col = "black" if dark else "white"
+
+    x = df["rc_over_xi"].to_numpy(dtype=float)
+    y = df["delta_U_eff"].to_numpy(dtype=float)
+    lo = df["delta_U_ci_low"].to_numpy(dtype=float)
+    hi = df["delta_U_ci_high"].to_numpy(dtype=float)
+
+    if yscale == "log":
+        lo_plot = np.clip(lo, 1e-3, y)
+        hi_plot = np.maximum(hi, y)
+    else:
+        lo_plot = np.minimum(lo, y)
+        hi_plot = np.maximum(hi, y)
+
+    yerr_low = np.maximum(y - lo_plot, 0.0)
+    yerr_high = np.maximum(hi_plot - y, 0.0)
+
+    if yscale == "linear":
+        ax.axhline(0.0, color="#888888", linestyle="-", zorder=1)
+    ax.axhline(1.0, color=COLOR_CARGO, linestyle=":", alpha=0.8, zorder=1)
+    ax.axvline(1.0, color=ref_col, linestyle="-.", alpha=0.7, zorder=1)
+
+    fit_lam = None
+    if show_fit and len(x) >= 3:
+        try:
+            from scipy.optimize import curve_fit
+
+            def _exp_decay(xv, u0, lam):
+                return u0 * np.exp(-xv / lam)
+
+            popt, _ = curve_fit(_exp_decay, x, y, p0=[float(np.max(y)), 0.5], maxfev=5000)
+            xf = np.geomspace(0.05, 3.0, 200)
+            yf = _exp_decay(xf, *popt)
+            ax.plot(xf, yf, "--", color=line_col, alpha=0.75, zorder=2)
+            fit_lam = float(popt[1])
+        except Exception:
+            fit_lam = None
+
+    if fit_lam is None:
+        ax.plot(x, y, "-", color=line_col, alpha=0.65, zorder=2)
+
+    label_offsets = {
+        "beads06um": (8, 6, "left", "bottom"),
+        "beads1um": (-8, -10, "right", "top"),
+        "beads3um": (8, 8, "left", "bottom"),
+        "beads7um": (-7, -10, "right", "top"),
+        "beads5um": (8, 10, "left", "bottom"),
+        "beads20um": (0, 12, "center", "bottom"),
+    }
+
+    for i, row in df.iterrows():
+        bead = str(row["bead_name"])
+        d_um = float(row["diameter_um"])
+        color, marker = get_bead_style(d_um=d_um, bead_name=bead)
+        x_i = float(x[i])
+        y_i = float(y[i])
+        xerr_i = float(row["rc_over_xi_sem"]) if pd.notna(row.get("rc_over_xi_sem")) else None
+
+        ax.errorbar(
+            x_i,
+            y_i,
+            xerr=xerr_i,
+            yerr=[[yerr_low[i]], [yerr_high[i]]],
+            fmt=marker,
+            color=color,
+            ecolor=color,
+            markersize=4.6,
+            markeredgecolor=edge_col,
+            capsize=2.5,
+            zorder=4,
+        )
+
+        dx, dy, ha, va = label_offsets.get(bead, (6, 6, "left", "bottom"))
+        ax.annotate(
+            rf"{_fmt_diam(d_um)} $\mu$m",
+            xy=(x_i, y_i),
+            xytext=(dx, dy),
+            textcoords="offset points",
+            ha=ha,
+            va=va,
+            color=color,
+            arrowprops=dict(arrowstyle="-", color="#999999", lw=0.6, shrinkA=0, shrinkB=3),
+            zorder=5,
+        )
+
+    handles = [
+        Line2D(
+            [0], [0], color="none", marker="o", markersize=4.5,
+            markerfacecolor="#7f7f7f", markeredgecolor=edge_col,
+            label=r"$\Delta\tilde{U}_{\mathrm{eff}}$ (95% CI)",
+        ),
+    ]
+    if fit_lam is not None:
+        handles.append(
+            Line2D(
+                [0], [0], color=line_col, linestyle="--", alpha=0.75,
+                label=rf"Exp fit ($\lambda = {fit_lam:.2f}$)",
+            )
+        )
+    handles.extend([
+        Line2D(
+            [0], [0], color=COLOR_CARGO, linestyle=":", alpha=0.8,
+            label=r"$\Delta\tilde{U}_{\mathrm{eff}} = 1\,(\zeta_r D^\mathrm{eff}_r)$",
+        ),
+        Line2D(
+            [0], [0], color=ref_col, linestyle="-.", alpha=0.7,
+            label=r"$R_c / \xi = 1$",
+        ),
+    ])
+
+    ax.set_xscale("log")
+    if yscale == "log":
+        ax.set_yscale("log")
+        ax.set_ylim(0.05, 4.0)
+    else:
+        ax.set_ylim(-0.15, 2.65)
+    ax.set_xlim(0.045, 3.6)
+
+    ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
+    ax.set_ylabel(r"Effective Potential Depth $\Delta\tilde{U}_{\mathrm{eff}}$")
+    ax.legend(
+        handles=handles,
+        loc="upper right",
+        framealpha=0.88,
+        markerscale=0.85,
+        handlelength=1.4,
+        facecolor=bg_col,
+    )
+
+
+def draw_decomposition(fig):
+    """Draw empirical barrier vs GvM barrier and polar/nematic decomposition."""
+    ax = fig.add_subplot(111)
+    csv_path = _resolve_csv(DECOMP_CSV_CANDIDATES)
+    if csv_path is None:
+        ax.text(
+            0.5, 0.5,
+            "Missing:\neffective_potential_depth_summary.csv",
+            ha="center", va="center", transform=ax.transAxes,
+        )
+        ax.set_axis_off()
+        return
+
+    df = pd.read_csv(csv_path).sort_values("rc_over_xi").reset_index(drop=True)
+    dark = is_dark()
+    total_col = "#F8FAFC" if dark else COLOR_TOTAL
+    ref_col = "#bbbbbb" if dark else "#555555"
+    bg_col = "black" if dark else "white"
+
+    x = df["rc_over_xi"].to_numpy(dtype=float)
+    series = [
+        ("du_emp_bar", "du_emp_bar_ci_lo", "du_emp_bar_ci_hi", "o", COLOR_CARGO, "-", "Empirical barrier"),
+        ("du_gvm_bar", "du_gvm_bar_ci_lo", "du_gvm_bar_ci_hi", "s", total_col, "--", "GvM total barrier"),
+        ("du_gvm_polar", "du_gvm_polar_ci_lo", "du_gvm_polar_ci_hi", "^", COLOR_POLAR, "-.", r"Polar ($\kappa_1$)"),
+        ("du_gvm_nematic", "du_gvm_nematic_ci_lo", "du_gvm_nematic_ci_hi", "D", COLOR_NEMATIC, ":", r"Nematic ($\kappa_2$)"),
+    ]
+
+    ax.axhline(0.0, color="#888888", linestyle="-", zorder=1)
+    ax.axvline(1.0, color=ref_col, linestyle="-.", alpha=0.7, zorder=1)
+
+    for col, lo_col, hi_col, marker, color, ls, label in series:
+        y = df[col].to_numpy(dtype=float)
+        lo = df[lo_col].to_numpy(dtype=float)
+        hi = df[hi_col].to_numpy(dtype=float)
+        yerr = [np.maximum(y - lo, 0.0), np.maximum(hi - y, 0.0)]
+        ax.errorbar(
+            x,
+            y,
+            yerr=yerr,
+            fmt=f"{marker}{ls}",
+            color=color,
+            ecolor=color,
+            markersize=3.5,
+            capsize=2.2,
+            label=label,
+            zorder=4,
+        )
+
+    ax.set_xscale("log")
+    ax.set_xlim(0.045, 3.3)
+    ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
+    ax.set_ylabel(r"Effective Potential Depth $\Delta\tilde{U}_{\mathrm{eff}}$")
+    ax.legend(
+        loc="upper right",
+        framealpha=0.88,
+        markerscale=0.85,
+        handlelength=1.4,
+        facecolor=bg_col,
+    )

@@ -47,7 +47,7 @@ def draw(fig):
     ax.set_xscale("log")
     #ax.set_yscale("log")
     ax.set_xlim(0.045, 3.2)
-    ax.set_ylim(0, 0.25)
+    ax.set_ylim(0, 0.35)
     ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
     ax.set_ylabel("KL Divergence [nats]")
     #ax.grid(True, which="both", linestyle="--", alpha=0.35)

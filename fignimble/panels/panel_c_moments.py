@@ -55,10 +55,10 @@ def draw(fig):
     ax1.set_xscale("log")
     ax1.set_xlim(0.045, 3.2)
     ax1.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
-    ax1.set_ylabel(r"1st moment $\langle \cos\theta \rangle$", color=c1)
+    ax1.set_ylabel(r"$\langle \cos\theta \rangle$", color=c1)
     ax1.tick_params(axis="y", labelcolor=c1)
 
-    ax2.set_ylabel(r"2nd moment $\langle \cos 2\theta \rangle$", color=c2)
+    ax2.set_ylabel(r"$\langle \cos 2\theta \rangle$", color=c2)
     ax2.tick_params(axis="y", labelcolor=c2)
 
     #ax1.grid(True, which="both", linestyle="--", alpha=0.35)

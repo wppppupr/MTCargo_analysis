@@ -11,6 +11,15 @@ CSV_CANDIDATES = [
 ]
 
 
+def _fmt_diam(d_um: float) -> str:
+    v = float(d_um)
+    if abs(v - 5.0) < 0.05:
+        return "5.0"
+    if abs(v - 20.0) < 0.5:
+        return "20"
+    return f"{v:.2f}"
+
+
 def draw(fig):
     """Draw zero-fitting GvM potential residual (RMSE) vs Rc / xi."""
     ax = fig.add_subplot(111)
@@ -25,9 +34,14 @@ def draw(fig):
     ax.plot(df_out["rc_over_xi"], df_out["rmse_U_obs_vs_GvM"], "-", color="#444444", alpha=0.65, zorder=2)
 
     offsets = {
-        "beads06um": (8, 3, "left"), "beads1um": (8, 3, "left"), "beads3um": (8, 5, "left"),
-        "beads7um": (8, -6, "left"), "beads5um": (-8, -8, "right"), "beads20um": (0, 12, "center"),
+        "beads06um": (8, 6, "left", "bottom"),
+        "beads1um":  (-8, -10, "right", "top"),
+        "beads3um":  (7, 10, "left", "bottom"),
+        "beads7um":  (-6, -12, "right", "top"),
+        "beads5um":  (8, 12, "left", "bottom"),
+        "beads20um": (0, -12, "center", "top"),
     }
+
     for _, r in df_out.iterrows():
         bname = r["bead_name"]
         color, marker = get_bead_style(bead_name=bname)
@@ -36,9 +50,18 @@ def draw(fig):
         ax.errorbar(r["rc_over_xi"], yv, yerr=yerr, xerr=r["rc_over_xi_sem"],
                     fmt=marker, color=color, markersize=4.5, markeredgecolor="#222222",
                     ecolor=color, capsize=3.0, zorder=4)
-        dx, dy, ha = offsets.get(bname, (6, 4, "left"))
-        ax.annotate(rf"{r['diameter_um']:.2g} $\mu$m", xy=(r["rc_over_xi"], yv),
-                    xytext=(dx, dy), textcoords="offset points", ha=ha, va="center", color=color, zorder=5)
+        dx, dy, ha, va = offsets.get(bname, (6, 4, "left", "center"))
+        ax.annotate(
+            rf"{_fmt_diam(r['diameter_um'])} $\mu$m",
+            xy=(r["rc_over_xi"], yv),
+            xytext=(dx, dy),
+            textcoords="offset points",
+            ha=ha,
+            va=va,
+            color=color,
+            arrowprops=dict(arrowstyle="-", color="#999999", lw=0.6, shrinkA=0, shrinkB=3),
+            zorder=5,
+        )
 
     x_lock = 45.0 * np.pi / 512.0
     x_bulk = 45.0 * np.pi / 128.0
@@ -46,8 +69,8 @@ def draw(fig):
     ax.axvline(x_bulk, color="#222222", linestyle=":", alpha=0.85, label=r"$x_{\mathrm{bulk}} \approx 1.10$")
     ax.axhline(0.0, color="#888888", linestyle="-")
     ax.set_xscale("log")
-    ax.set_xlim(0.045, 3.2)
-    ax.set_ylim(-0.01, 0.27)
+    ax.set_xlim(0.045, 3.6)
+    ax.set_ylim(-0.03, 0.3)
     ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
     ax.set_ylabel(r"Potential Residual $\mathrm{RMSE}(\tilde{U}_{\mathrm{obs}} - \tilde{U}_{\mathrm{GvM}})$")
     #ax.grid(True, which="both", linestyle=":", alpha=0.55)

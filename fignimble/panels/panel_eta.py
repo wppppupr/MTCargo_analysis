@@ -2,7 +2,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
-from style import COLOR_CARGO, get_bead_style
+from style import get_bead_style
 
 try:
     from fignimble import is_dark
@@ -18,6 +18,15 @@ CSV_CANDIDATES = [
     ROOT / "figure" / "data_processing_inequality_summary.csv",
     ROOT / "data_processing_inequality_summary.csv",
 ]
+
+
+def _fmt_diam(d_um: float) -> str:
+    v = float(d_um)
+    if abs(v - 5.0) < 0.05:
+        return "5.0"
+    if abs(v - 20.0) < 0.5:
+        return "20"
+    return f"{v:.2f}"
 
 
 def source_data(yscale="linear"):
@@ -44,45 +53,76 @@ def draw(fig, yscale="linear"):
     x = df["rc_over_xi"].to_numpy(dtype=float)
     y = df["info_efficiency_D_KL_over_D_MT"].to_numpy(dtype=float)
 
-    col_eta = COLOR_CARGO
-    edge_col = "white" if is_dark() else "black"
+    edge_col = "white" if is_dark() else "#222222"
     ref_col = "#bbbbbb" if is_dark() else "#555555"
+    line_col = "#aaaaaa" if is_dark() else "#444444"
 
     ax.axvline(1.0, color=ref_col, linestyle="-.", alpha=0.7, zorder=1)
+    ax.plot(x, y, "-", color=line_col, alpha=0.65, zorder=2)
 
-    xerr_val = df["rc_over_xi_sem"].to_numpy(dtype=float) if "rc_over_xi_sem" in df.columns else None
-    yerr_eta = None
-    if "eta_info_ci_low" in df.columns and "eta_info_ci_high" in df.columns:
-        y_lo = np.clip(df["eta_info_ci_low"].to_numpy(dtype=float), 1e-4 if yscale == "log" else 0.0, None)
-        y_hi = df["eta_info_ci_high"].to_numpy(dtype=float)
-        yerr_eta = [np.maximum(0.0, y - y_lo), np.maximum(0.0, y_hi - y)]
+    if yscale == "log":
+        annot_off = {
+            "beads06um": (6, -14, "left", "top"),
+            "beads1um":  (8, 8, "left", "bottom"),
+            "beads3um":  (8, 8, "left", "bottom"),
+            "beads7um":  (-7, -10, "right", "top"),
+            "beads5um":  (7, 10, "left", "bottom"),
+            "beads20um": (0, -10, "center", "top"),
+        }
+        ax.set_yscale("log")
+        ax.set_ylim(1.5e-3, 0.35)
+    else:
+        annot_off = {
+            "beads06um": (2, 10, "left", "top"),
+            "beads1um":  (4, 4, "left", "bottom"),
+            "beads3um":  (8, 10, "left", "bottom"),
+            "beads7um":  (-7, -3, "right", "top"),
+            "beads5um":  (7, 12, "left", "bottom"),
+            "beads20um": (3, 10, "left", "top"),
+        }
+        ax.set_ylim(0.0, 0.20)
 
-    ax.plot(x, y, linestyle="-", color=col_eta, zorder=3)
-    ax.errorbar(x, y, yerr=yerr_eta, xerr=xerr_val, fmt="none", ecolor=col_eta, capsize=2.5, zorder=3)
+    has_xerr = "rc_over_xi_sem" in df.columns
+    has_yerr = "eta_info_ci_low" in df.columns and "eta_info_ci_high" in df.columns
 
     for _, r in df.iterrows():
         bname = str(r["bead_name"]) if "bead_name" in df.columns else None
-        _, marker = get_bead_style(d_um=r["diameter_um"], bead_name=bname)
-        ax.plot(
-            r["rc_over_xi"], r["info_efficiency_D_KL_over_D_MT"],
-            marker=marker, linestyle="none", markersize=4.6,
-            markerfacecolor=col_eta, markeredgecolor=edge_col, zorder=4,
+        color, marker = get_bead_style(d_um=r["diameter_um"], bead_name=bname)
+        xv = float(r["rc_over_xi"])
+        yv = float(r["info_efficiency_D_KL_over_D_MT"])
+        xerr_i = float(r["rc_over_xi_sem"]) if has_xerr else None
+        yerr_i = None
+        if has_yerr:
+            lo = max(1e-4 if yscale == "log" else 0.0, float(r["eta_info_ci_low"]))
+            hi = float(r["eta_info_ci_high"])
+            yerr_i = [[max(0.0, yv - lo)], [max(0.0, hi - yv)]]
+
+        ax.errorbar(
+            xv, yv, yerr=yerr_i, xerr=xerr_i,
+            fmt=marker, color=color, ecolor=color,
+            markersize=4.6, markeredgecolor=edge_col, capsize=2.5, zorder=4,
+        )
+        dx, dy, ha_s, va_s = annot_off.get(bname, (5, 4, "left", "center"))
+        ax.annotate(
+            rf"{_fmt_diam(r['diameter_um'])} $\mu$m",
+            xy=(xv, yv),
+            xytext=(dx, dy),
+            textcoords="offset points",
+            ha=ha_s,
+            va=va_s,
+            color=color,
+            arrowprops=dict(arrowstyle="-", color="#999999", lw=0.6, shrinkA=0, shrinkB=3),
+            zorder=5,
         )
 
-    if yscale == "log":
-        ax.set_yscale("log")
-        ax.set_ylim(2e-3, 0.35)
-    else:
-        ax.set_ylim(0.0, 0.20)
-
     handles = [
-        Line2D([0], [0], color=col_eta, linestyle="-", marker="o", markersize=4.5,
-               markerfacecolor=col_eta, markeredgecolor=edge_col, label=r"$\eta = D_{\mathrm{KL}} / D_{\mathrm{MT}}$ (95% CI)"),
+        Line2D([0], [0], color=line_col, linestyle="-", marker="o", markersize=4.5,
+               markerfacecolor="#7f7f7f", markeredgecolor=edge_col, label=r"$\eta = D_{\mathrm{KL}} / D_{\mathrm{MT}}$ (95% CI)"),
         Line2D([0], [0], color=ref_col, linestyle="-.", alpha=0.7, label=r"$R_c / \xi = 1$"),
     ]
 
     ax.set_xscale("log")
-    ax.set_xlim(0.045, 3.3)
+    ax.set_xlim(0.045, 3.6)
     ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
     ax.set_ylabel(r"Information Transfer Efficiency $\eta = D_{\mathrm{KL}} / D_{\mathrm{MT}}$")
     ax.legend(handles=handles, loc="upper center", framealpha=0.88, markerscale=0.85, handlelength=1.4)

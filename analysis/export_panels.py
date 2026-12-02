@@ -35,11 +35,12 @@ def configure_style(font_size: float, linewidth: float) -> None:
 
 
 def despine_figure(fig: plt.Figure) -> None:
-    """Hide top spine on all axes, and right spine on single-axis plots (preserving twinx)."""
+    """Hide top spine on all axes, and right spine on single-axis plots (preserving twinx/polar)."""
     is_single_axis = len(fig.axes) == 1
     for ax in fig.axes:
-        ax.spines["top"].set_visible(False)
-        if is_single_axis:
+        if "top" in ax.spines:
+            ax.spines["top"].set_visible(False)
+        if is_single_axis and "right" in ax.spines:
             ax.spines["right"].set_visible(False)
 
 
