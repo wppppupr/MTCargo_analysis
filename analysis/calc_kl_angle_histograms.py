@@ -5,8 +5,8 @@ calc_kl_angle_histograms.py
 D_KL および D_MT を算出する際に用いた、B = 36 ビン（[-pi, pi]）上の
 2つの角度確率密度分布:
   1. P(theta):     貨物進行方向と足元ピクセル流の相対角 theta = theta_v - theta_u
-  2. P_MT(theta):  貨物円盤相当領域内の背景微小管流ベクトルと領域平均流の相対角
-                   theta = theta_MT - theta_bulk
+  2. P_MT(theta):  貨物と同一円環マスク（RAD_MAP < r <= BEST_MAP, フル解像度, 単位ベクトル平均）内の
+                   背景微小管流ベクトルと領域平均流の相対角 theta = theta_MT - theta_bulk
 を集計・正規化し、粒子クラスターブートストラップによる P(theta) の 95% CI と
 ともに出力 CSV（kl_angle_histograms_B36.csv）に保存する。
 
@@ -34,15 +34,42 @@ if str(CURRENT_DIR) not in sys.path:
 
 from libs.experiment_cutoff import is_excluded_experiment, is_excluded_particle
 
-ROOT_DIR = Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads")
-OUT_DIRS = [CURRENT_DIR / "figure" / "per_point_v_dot_u"]
-if ROOT_DIR.exists() and ROOT_DIR != CURRENT_DIR:
-    OUT_DIRS.append(ROOT_DIR / "figure" / "per_point_v_dot_u")
+NAS_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads"),
+    Path("/Volumes/data-1/Sasaki/MTsingleBeads"),
+    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads"),
+]
+ROOT_DIR = next((p for p in NAS_CANDIDATES if p.exists()), CURRENT_DIR)
+OUT_DIRS = (
+    [ROOT_DIR / "figure" / "per_point_v_dot_u"]
+    if any(p.exists() for p in NAS_CANDIDATES)
+    else [CURRENT_DIR / "figure" / "per_point_v_dot_u"]
+)
 
 PT_CACHE = CURRENT_DIR / "scratch" / "per_point_v_dot_u_hist_cache.pkl"
 MT_B36_CACHE = CURRENT_DIR / "scratch" / "mt_disk_angle_hist_B36_cache.pkl"
-KL_CSV = CURRENT_DIR / "figure" / "per_point_v_dot_u" / "kl_divergence_decomposition_summary.csv"
-DPI_CSV = CURRENT_DIR / "figure" / "per_point_v_dot_u" / "data_processing_inequality_summary.csv"
+KL_CSV = next(
+    (
+        p
+        for p in [
+            ROOT_DIR / "figure" / "per_point_v_dot_u" / "kl_divergence_decomposition_summary.csv",
+            CURRENT_DIR / "figure" / "per_point_v_dot_u" / "kl_divergence_decomposition_summary.csv",
+        ]
+        if p.exists()
+    ),
+    CURRENT_DIR / "figure" / "per_point_v_dot_u" / "kl_divergence_decomposition_summary.csv",
+)
+DPI_CSV = next(
+    (
+        p
+        for p in [
+            ROOT_DIR / "figure" / "per_point_v_dot_u" / "data_processing_inequality_summary.csv",
+            CURRENT_DIR / "figure" / "per_point_v_dot_u" / "data_processing_inequality_summary.csv",
+        ]
+        if p.exists()
+    ),
+    CURRENT_DIR / "figure" / "per_point_v_dot_u" / "data_processing_inequality_summary.csv",
+)
 
 B_BINS = 36
 BINS_TH = np.linspace(-np.pi, np.pi, B_BINS + 1)

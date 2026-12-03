@@ -56,16 +56,50 @@ BEAD_STYLE_BY_DIAM = {
     20.0: (ACTIVE_PALETTE[5], "D"),
 }
 
+# ColorBrewer BuGn-based sequential palette for MT-only (cargo-free) landscapes & PDFs
+MT_BUGN_PALETTE = ["#66c2a4", "#41ae76", "#238b45", COLOR_MT, "#005824", "#00361a"]
+
+MT_BEAD_STYLE_BY_NAME = {
+    "beads06um": (MT_BUGN_PALETTE[0], "o"),
+    "beads1um":  (MT_BUGN_PALETTE[1], "^"),
+    "beads3um":  (MT_BUGN_PALETTE[2], "s"),
+    "beads5um":  (MT_BUGN_PALETTE[3], "p"),
+    "beads7um":  (MT_BUGN_PALETTE[4], "h"),
+    "beads20um": (MT_BUGN_PALETTE[5], "D"),
+}
+
+MT_BEAD_STYLE_BY_DIAM = {
+    0.63: (MT_BUGN_PALETTE[0], "o"),
+    1.18: (MT_BUGN_PALETTE[1], "^"),
+    3.37: (MT_BUGN_PALETTE[2], "s"),
+    5.00: (MT_BUGN_PALETTE[3], "p"),
+    7.24: (MT_BUGN_PALETTE[4], "h"),
+    20.0: (MT_BUGN_PALETTE[5], "D"),
+}
+
+
+def _resolve_bead_style(by_name, by_diam, default_color, d_um=None, bead_name=None):
+    if bead_name is not None and bead_name in by_name:
+        return by_name[bead_name]
+    if d_um is not None:
+        d_val = float(d_um)
+        closest = min(by_diam.keys(), key=lambda k: abs(k - d_val))
+        return by_diam[closest]
+    return default_color, "o"
+
 
 def get_bead_style(d_um=None, bead_name=None):
     """Return (color, marker) matching the active palette and bead marker convention."""
-    if bead_name is not None and bead_name in BEAD_STYLE_BY_NAME:
-        return BEAD_STYLE_BY_NAME[bead_name]
-    if d_um is not None:
-        d_val = float(d_um)
-        closest = min(BEAD_STYLE_BY_DIAM.keys(), key=lambda k: abs(k - d_val))
-        return BEAD_STYLE_BY_DIAM[closest]
-    return ACTIVE_PALETTE[0], "o"
+    return _resolve_bead_style(
+        BEAD_STYLE_BY_NAME, BEAD_STYLE_BY_DIAM, ACTIVE_PALETTE[0], d_um=d_um, bead_name=bead_name
+    )
+
+
+def get_mt_bead_style(d_um=None, bead_name=None):
+    """Return (color, marker) using the ColorBrewer BuGn sequential palette for MT-only plots."""
+    return _resolve_bead_style(
+        MT_BEAD_STYLE_BY_NAME, MT_BEAD_STYLE_BY_DIAM, MT_BUGN_PALETTE[0], d_um=d_um, bead_name=bead_name
+    )
 
 
 if _HAS_FIGNIMBLE:

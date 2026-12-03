@@ -13,8 +13,9 @@ verify_data_processing_inequality.py
 を実験データで直接検証するスクリプト。
 
 1. 領域内微小管の配向情報量 D_MT(R_c / xi):
-   - B = 36 ビンでの円盤内微小管角偏差 delta_theta = theta_k - theta_bulk の分布 P_MT から
-     D_MT = sum_k p_MT,k ln(B * p_MT,k) を算出（実験ごとの mean +/- SEM も算出）。
+   - B = 36 ビンでの貨物と同一幾何条件（円環マスク `RAD_MAP < r <= BEST_MAP`・フル解像度 `GFP_flows.h5`・
+     単位ベクトル平均による $\theta_{\mathrm{bulk}}$）で算出した微小管角偏差 delta_theta = theta_k - theta_bulk の
+     分布 P_MT から D_MT = sum_k p_MT,k ln(B * p_MT,k) を算出（実験ごとの mean +/- SEM も算出）。
    - local_polar_bg.zarr から得られた背景極性秩序度 Phi_bg(R_c)、および
      plot_bg_angular_correlation.py の指数相関モデル C_bg(r) = exp(-r/xi) に基づく理論曲線
      Phi_theory(R_c/xi) = calc_disk_polar_order(R_c, xi) から 1次モード上限 D_MT^(1) も算出。
@@ -53,18 +54,17 @@ warnings.filterwarnings("ignore")
 
 CURRENT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = CURRENT_DIR.parent
-ROOT_DIR = next(
-    (p for p in [
-        Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads"),
-        Path("/Volumes/data/Sasaki/MTsingleBeads"),
-        vcd.ROOT_DIR,
-    ] if p.exists()),
-    REPO_ROOT,
+NAS_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads"),
+    Path("/Volumes/data-1/Sasaki/MTsingleBeads"),
+    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads"),
+]
+ROOT_DIR = next((p for p in [*NAS_CANDIDATES, vcd.ROOT_DIR] if p.exists()), REPO_ROOT)
+OUT_DIRS = (
+    [ROOT_DIR / "figure" / "per_point_v_dot_u"]
+    if any(p.exists() for p in NAS_CANDIDATES)
+    else [REPO_ROOT / "figure" / "per_point_v_dot_u"]
 )
-OUT_DIRS = list(dict.fromkeys([
-    REPO_ROOT / "figure" / "per_point_v_dot_u",
-    ROOT_DIR / "figure" / "per_point_v_dot_u",
-]))
 
 
 def _first_existing(candidates: list[Path]) -> Path:
@@ -72,14 +72,14 @@ def _first_existing(candidates: list[Path]) -> Path:
 
 
 KL_CSV = _first_existing([
+    ROOT_DIR / "figure" / "per_point_v_dot_u" / "kl_divergence_decomposition_summary.csv",
     REPO_ROOT / "figure" / "per_point_v_dot_u" / "kl_divergence_decomposition_summary.csv",
     CURRENT_DIR / "figure" / "per_point_v_dot_u" / "kl_divergence_decomposition_summary.csv",
-    ROOT_DIR / "figure" / "per_point_v_dot_u" / "kl_divergence_decomposition_summary.csv",
 ])
 GMM_KL_CSV = _first_existing([
-    REPO_ROOT / "figure" / "gmm_1d" / "gmm_run_tumble_gvm_kl_summary.csv",
     ROOT_DIR / "figure" / "per_point_v_dot_u" / "gmm_run_tumble_gvm_kl_summary.csv",
     ROOT_DIR / "figure" / "gmm_1d" / "gmm_run_tumble_gvm_kl_summary.csv",
+    REPO_ROOT / "figure" / "gmm_1d" / "gmm_run_tumble_gvm_kl_summary.csv",
 ])
 PT_CACHE = _first_existing([
     REPO_ROOT / "scratch" / "per_point_v_dot_u_hist_cache.pkl",
@@ -96,7 +96,32 @@ TH_CENTERS = 0.5 * (BINS_TH[:-1] + BINS_TH[1:])
 DTH = float(BINS_TH[1] - BINS_TH[0])
 
 SCALE_UM_PER_PX = 0.11
-SCALE_S4_UM_PER_PX = SCALE_UM_PER_PX * 4.0
+TWO_PI = 2.0 * np.pi
+
+RAD_MAP = {
+    "beads06um": 3,
+    "beads1um": 6,
+    "beads3um": 15,
+    "beads5um": 25,
+    "beads7um": 35,
+    "beads20um": 95,
+}
+BEST_MAP = {
+    "beads06um": 5,
+    "beads1um": 10,
+    "beads3um": 20,
+    "beads5um": 30,
+    "beads7um": 40,
+    "beads20um": 100,
+}
+STEP_MAP = {
+    "beads06um": 60,
+    "beads1um": 60,
+    "beads3um": 60,
+    "beads5um": 70,
+    "beads7um": 80,
+    "beads20um": 200,
+}
 
 
 def wrap_angle(ang: np.ndarray) -> np.ndarray:
@@ -128,8 +153,15 @@ def kl_from_hist(hist_counts: np.ndarray) -> float:
 def _extract_mt_b36_for_bead(b_item: dict):
     bname = b_item["name"]
     r_um = b_item["radius_um"]
+    p_rad = RAD_MAP[bname]
+    best_rad = BEST_MAP[bname]
+    step_xy = STEP_MAP[bname]
+    n_frames = 15 if bname == "beads20um" else 10
     dirs = vcd.find_experiment_dirs(ROOT_DIR, bname)
-    use_full_res = r_um < 0.8
+
+    yg, xg = np.ogrid[-best_rad : best_rad + 1, -best_rad : best_rad + 1]
+    dsq = xg**2 + yg**2
+    ann_mask = (dsq > p_rad**2) & (dsq <= best_rad**2)
 
     h_tot = np.zeros(B_BINS, dtype=np.int64)
     exp_dmt = []
@@ -149,76 +181,60 @@ def _extract_mt_b36_for_bead(b_item: dict):
             except Exception:
                 pass
 
-        # 2) B = 36 ビンでの背景微小管円盤ヒストグラム
+        # 2) B = 36 ビンでの背景微小管円環ヒストグラム（貨物側と同一条件: フル解像度 + 単位ベクトル平均）
         h_exp = np.zeros(B_BINS, dtype=np.int64)
-        if use_full_res:
-            fp = ed / "GFP_flows.h5"
-            if not fp.exists():
-                continue
-            r_px = r_um / SCALE_UM_PER_PX
-            r_ceil = int(np.ceil(r_px))
-            yg, xg = np.ogrid[-r_ceil : r_ceil + 1, -r_ceil : r_ceil + 1]
-            disk_mask = (xg**2 + yg**2) <= r_px**2
-            step_xy = max(12, 4 * r_ceil)
+        fp = ed / "GFP_flows.h5"
+        if not fp.exists():
+            continue
 
-            with h5py.File(fp, "r") as hf:
-                flow = hf[list(hf.keys())[0]]
-                n_tot, _, H, W = flow.shape
-                for fr in np.linspace(0, n_tot - 1, 5, dtype=int):
-                    arr = flow[int(fr)].astype(np.float32)
-                    ux_f, uy_f = arr[0], arr[1]
-                    for cy in range(r_ceil, H - r_ceil, step_xy):
-                        for cx in range(r_ceil, W - r_ceil, step_xy):
-                            ux_d = ux_f[cy - r_ceil : cy + r_ceil + 1, cx - r_ceil : cx + r_ceil + 1][disk_mask]
-                            uy_d = uy_f[cy - r_ceil : cy + r_ceil + 1, cx - r_ceil : cx + r_ceil + 1][disk_mask]
-                            v = (ux_d != 0) | (uy_d != 0)
-                            if np.sum(v) < 5:
-                                continue
-                            ux_d, uy_d = ux_d[v], uy_d[v]
-                            th_bulk = np.arctan2(np.mean(uy_d), np.mean(ux_d))
-                            dth_k = wrap_angle(np.arctan2(uy_d, ux_d) - th_bulk)
-                            hc, _ = np.histogram(dth_k, bins=BINS_TH)
-                            h_exp += hc
-        else:
-            fp = ed / "mt_flow_cache_s4_f5.h5"
-            if not fp.exists():
-                continue
-            r_px = r_um / SCALE_S4_UM_PER_PX
-            r_ceil = int(np.ceil(r_px))
-            yg, xg = np.ogrid[-r_ceil : r_ceil + 1, -r_ceil : r_ceil + 1]
-            disk_mask = (xg**2 + yg**2) <= r_px**2
-            step_xy = max(4, 2 * r_ceil)
+        with h5py.File(fp, "r", rdcc_nbytes=64 * 1024 * 1024) as hf:
+            flow = hf[list(hf.keys())[0]]
+            n_tot, _, H, W = flow.shape
+            for fr in np.linspace(0, n_tot - 1, n_frames, dtype=int):
+                arr = flow[int(fr)]
+                ux = arr[0].astype(np.float32)
+                uy = arr[1].astype(np.float32)
+                mag = np.hypot(ux, uy)
+                nz = mag > 0.0
+                safe_mag = np.where(nz, mag, np.float32(1.0))
+                ux_hat = np.where(nz, ux / safe_mag, np.float32(0.0))
+                uy_hat = np.where(nz, uy / safe_mag, np.float32(0.0))
+                ang = np.arctan2(uy, ux)
 
-            with h5py.File(fp, "r") as hf:
-                mx = hf["mx"][::5].astype(np.float32)
-                my = hf["my"][::5].astype(np.float32)
-            _, H, W = mx.shape
-            for fr in range(mx.shape[0]):
-                ux_f, uy_f = mx[fr], my[fr]
-                for cy in range(r_ceil, H - r_ceil, step_xy):
-                    for cx in range(r_ceil, W - r_ceil, step_xy):
-                        ux_d = ux_f[cy - r_ceil : cy + r_ceil + 1, cx - r_ceil : cx + r_ceil + 1][disk_mask]
-                        uy_d = uy_f[cy - r_ceil : cy + r_ceil + 1, cx - r_ceil : cx + r_ceil + 1][disk_mask]
-                        v = (ux_d != 0) | (uy_d != 0)
-                        if np.sum(v) < 5:
+                for cy in range(best_rad, H - best_rad, step_xy):
+                    y0, y1 = cy - best_rad, cy + best_rad + 1
+                    uh_row = ux_hat[y0:y1]
+                    vh_row = uy_hat[y0:y1]
+                    ang_row = ang[y0:y1]
+                    nz_row = nz[y0:y1]
+                    for cx in range(best_rad, W - best_rad, step_xy):
+                        x0, x1 = cx - best_rad, cx + best_rad + 1
+                        va = nz_row[:, x0:x1][ann_mask]
+                        if int(np.count_nonzero(va)) < 5:
                             continue
-                        ux_d, uy_d = ux_d[v], uy_d[v]
-                        th_bulk = np.arctan2(np.mean(uy_d), np.mean(ux_d))
-                        dth_k = wrap_angle(np.arctan2(uy_d, ux_d) - th_bulk)
-                        hc, _ = np.histogram(dth_k, bins=BINS_TH)
-                        h_exp += hc
+                        uh_a = uh_row[:, x0:x1][ann_mask][va]
+                        vh_a = vh_row[:, x0:x1][ann_mask][va]
+                        ang_a = ang_row[:, x0:x1][ann_mask][va]
+                        th_bulk = float(np.arctan2(np.mean(vh_a), np.mean(uh_a)))
+                        shifted = (ang_a - th_bulk + np.pi) % TWO_PI
+                        bidx = np.clip(np.floor(shifted / DTH).astype(np.int64), 0, B_BINS - 1)
+                        h_exp += np.bincount(bidx, minlength=B_BINS)
 
         h_tot += h_exp
         if h_exp.sum() > 0:
             exp_dmt.append(kl_from_hist(h_exp))
 
-    print(f"  [MT B=36] {bname:10s}: D_MT = {kl_from_hist(h_tot):.4f}, n_exp = {len(exp_dmt)}")
+    print(f"  [MT B=36 annulus] {bname:10s}: D_MT = {kl_from_hist(h_tot):.4f}, n_exp = {len(exp_dmt)}")
     return bname, {
         "hist_mt": h_tot,
         "exp_dmt": exp_dmt,
         "exp_phi_zarr": exp_phi_zarr,
         "exp_names": [ed.name for ed in dirs],
         "n_exp": len(exp_dmt),
+        "mask_type": "annulus_matched_to_cargo",
+        "rad_inner_px": p_rad,
+        "rad_outer_px": best_rad,
+        "unit_vector_bulk": True,
     }
 
 
@@ -230,7 +246,7 @@ def load_or_extract_mt_b36(force: bool = False) -> dict:
 
     t0 = time.time()
     print("Extracting MT orientation distributions (B=36) and local_polar_bg.zarr across 6 conditions...")
-    with Pool(processes=6) as pool:
+    with Pool(processes=4) as pool:
         res_list = pool.map(_extract_mt_b36_for_bead, vcd.BEADS_INFO)
     mt_dict = dict(res_list)
     with open(MT_B36_CACHE, "wb") as f:

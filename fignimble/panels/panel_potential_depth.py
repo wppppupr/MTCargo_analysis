@@ -33,11 +33,13 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[2]
 CSV_CANDIDATES = [
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/per_point_delta_U_vs_rc_xi.csv"),
+    Path("/Volumes/data-1/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/per_point_delta_U_vs_rc_xi.csv"),
     Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/per_point_v_dot_u/per_point_delta_U_vs_rc_xi.csv"),
     ROOT / "figure" / "per_point_v_dot_u" / "per_point_delta_U_vs_rc_xi.csv",
 ]
 DECOMP_CSV_CANDIDATES = [
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/effective_potential_depth_summary.csv"),
+    Path("/Volumes/data-1/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/effective_potential_depth_summary.csv"),
     Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/per_point_v_dot_u/effective_potential_depth_summary.csv"),
     ROOT / "figure" / "per_point_v_dot_u" / "effective_potential_depth_summary.csv",
 ]
@@ -56,14 +58,14 @@ def _fmt_diam(d_um: float) -> str:
     return f"{v:.2f}"
 
 
-def source_data(yscale="linear", show_fit=True):
+def source_data(yscale="linear", show_fit=False):
     csv_path = _resolve_csv(CSV_CANDIDATES)
     if csv_path is None:
         return pd.DataFrame()
     return pd.read_csv(csv_path).sort_values("rc_over_xi").reset_index(drop=True)
 
 
-def draw(fig, yscale="linear", show_fit=True):
+def draw(fig, yscale="linear", show_fit=False):
     """Draw empirical Delta U_tilde_eff vs R_c / xi with optional exponential decay fit."""
     ax = fig.add_subplot(111)
     csv_path = _resolve_csv(CSV_CANDIDATES)
@@ -89,19 +91,37 @@ def draw(fig, yscale="linear", show_fit=True):
     hi = df["delta_U_ci_high"].to_numpy(dtype=float)
 
     if yscale == "log":
+        y_bot, y_top = 0.05, 4.0
         lo_plot = np.clip(lo, 1e-3, y)
         hi_plot = np.maximum(hi, y)
     else:
+        y_bot, y_top = -0.15, 2.65
         lo_plot = np.minimum(lo, y)
         hi_plot = np.maximum(hi, y)
 
     yerr_low = np.maximum(y - lo_plot, 0.0)
     yerr_high = np.maximum(hi_plot - y, 0.0)
 
+    if dark:
+        align_bg, align_fg = "#4c1d24", "#f4a6b0"
+        noise_bg, noise_fg = "#1e2f44", "#9ec0e6"
+        span_alpha = 0.45
+    else:
+        align_bg, align_fg = "#fcedea", "#8c2d38"
+        noise_bg, noise_fg = "#e9eff6", "#3b526b"
+        span_alpha = 0.55
+
+    ax.axhspan(1.0, y_top, facecolor=align_bg, edgecolor="none", alpha=span_alpha, zorder=0)
+    ax.axhspan(y_bot, 1.0, facecolor=noise_bg, edgecolor="none", alpha=span_alpha, zorder=0)
+
     if yscale == "linear":
         ax.axhline(0.0, color="#888888", linestyle="-", zorder=1)
     ax.axhline(1.0, color=COLOR_CARGO, linestyle=":", alpha=0.8, zorder=1)
     ax.axvline(1.0, color=ref_col, linestyle="-.", alpha=0.7, zorder=1)
+
+    y_lbl_hi, y_lbl_lo = (1.12, 0.89) if yscale == "log" else (1.07, 0.93)
+    ax.text(3.35, y_lbl_hi, "Alignment-\ndominated", ha="right", va="bottom", color=align_fg, zorder=2)
+    ax.text(3.35, y_lbl_lo, "Noise-\ndominated", ha="right", va="top", color=noise_fg, zorder=2)
 
     fit_lam = None
     if show_fit and len(x) >= 3:
@@ -168,7 +188,10 @@ def draw(fig, yscale="linear", show_fit=True):
 
     handles = [
         Line2D(
-            [0], [0], color="none", marker="o", markersize=4.5,
+            [0], [0],
+            color=line_col if fit_lam is None else "none",
+            linestyle="-" if fit_lam is None else "none",
+            marker="o", markersize=4.5,
             markerfacecolor="#7f7f7f", markeredgecolor=edge_col,
             label=r"$\Delta\tilde{U}_{\mathrm{eff}}$ (95% CI)",
         ),
@@ -194,21 +217,12 @@ def draw(fig, yscale="linear", show_fit=True):
     ax.set_xscale("log")
     if yscale == "log":
         ax.set_yscale("log")
-        ax.set_ylim(0.05, 4.0)
-    else:
-        ax.set_ylim(-0.15, 2.65)
+    ax.set_ylim(y_bot, y_top)
     ax.set_xlim(0.045, 3.6)
 
     ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
     ax.set_ylabel(r"Effective Potential Depth $\Delta\tilde{U}_{\mathrm{eff}}$")
-    ax.legend(
-        handles=handles,
-        loc="upper right",
-        framealpha=0.88,
-        markerscale=0.85,
-        handlelength=1.4,
-        facecolor=bg_col,
-    )
+    #ax.legend(handles=handles, loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4, facecolor=bg_col, fontsize=6.2)
 
 
 def draw_decomposition(fig):

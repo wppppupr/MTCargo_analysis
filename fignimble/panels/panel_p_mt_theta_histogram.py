@@ -1,7 +1,7 @@
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from style import get_bead_style
+from style import get_mt_bead_style
 
 try:
     from fignimble import is_dark
@@ -12,6 +12,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/kl_angle_histograms_B36.csv"),
+    Path("/Volumes/data-1/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/kl_angle_histograms_B36.csv"),
     Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/per_point_v_dot_u/kl_angle_histograms_B36.csv"),
     ROOT / "figure" / "per_point_v_dot_u" / "kl_angle_histograms_B36.csv",
     ROOT / "kl_angle_histograms_B36.csv",
@@ -55,7 +56,7 @@ def draw(fig, yscale="linear"):
     for d_um, grp in df.groupby("diameter_um", sort=True):
         grp = grp.sort_values("theta_rad")
         bname = str(grp["bead_name"].iloc[0]) if "bead_name" in grp.columns else None
-        color, marker = get_bead_style(d_um=d_um, bead_name=bname)
+        color, marker = get_mt_bead_style(d_um=d_um, bead_name=bname)
         x = grp["theta_rad"].to_numpy(dtype=float)
         y = grp["pdf_mt"].to_numpy(dtype=float)
         valid = np.isfinite(y)

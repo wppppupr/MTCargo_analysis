@@ -12,6 +12,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/kl_angle_histograms_B36.csv"),
+    Path("/Volumes/data-1/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/kl_angle_histograms_B36.csv"),
     Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/per_point_v_dot_u/kl_angle_histograms_B36.csv"),
     ROOT / "figure" / "per_point_v_dot_u" / "kl_angle_histograms_B36.csv",
     ROOT / "kl_angle_histograms_B36.csv",
@@ -81,9 +82,9 @@ def draw(fig, yscale="linear"):
     ax.set_xticklabels([r"$-\pi$", r"$-\pi/2$", r"$0$", r"$\pi/2$", r"$\pi$"])
     if yscale == "log":
         ax.set_yscale("log")
-        ax.set_ylim(0.03, 1.1)
+        ax.set_ylim(1e-3, 5.0)
     else:
-        ax.set_ylim(0.0, 0.85)
+        ax.set_ylim(0.0, 3.1)
     ax.set_xlabel(r"Relative angle $\theta = \theta_{\mathbf{v}} - \theta_{\mathbf{u}}$ [rad]")
     ax.set_ylabel(r"Probability density $P(\theta)$ [$\mathrm{rad}^{-1}$]")
     ax.legend(loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4)
