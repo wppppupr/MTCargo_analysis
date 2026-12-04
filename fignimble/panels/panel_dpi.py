@@ -101,4 +101,4 @@ def draw(fig):
     ax.set_ylim(1e-3, 6.0)
     ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
     ax.set_ylabel("KL Divergence [nats]")
-    ax.legend(handles=handles, loc="lower left", framealpha=0.88, markerscale=0.85, handlelength=1.4)
+    #ax.legend(handles=handles, loc="lower left", framealpha=0.88, markerscale=0.85, handlelength=1.4)

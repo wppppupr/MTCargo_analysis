@@ -63,6 +63,6 @@ def draw(fig):
     ax.set_xscale("log")
     ax.set_xlim(4.0, 200.0)
     ax.set_xlabel(r"Lag time $\Delta t$ [s]")
-    ax.set_ylabel(r"Non-Gaussian parameter $\alpha_2(\Delta t)$")
+    ax.set_ylabel(r"$\alpha_2(\Delta t)$")
     #ax.legend(loc="upper right", framealpha=0.88, markerscale=0.8, handlelength=1.4)
     #ax.grid(True, which="both", linestyle="--", alpha=0.35)

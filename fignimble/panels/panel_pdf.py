@@ -65,4 +65,4 @@ def draw(fig):
     ax.set_xlabel(r"Displacement $|\Delta \boldsymbol{r}|$ [$\mu\mathrm{m}$]")
     ax.set_ylabel(r"PDF $P(|\Delta \boldsymbol{r}|)$ [$\mu\mathrm{m}^{-1}$]")
     #ax.legend(loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4)
-    #ax.grid(True, which="both", linestyle="--", alpha=0.35)
+    ax.grid(True, which="both", linestyle="--", alpha=0.35)

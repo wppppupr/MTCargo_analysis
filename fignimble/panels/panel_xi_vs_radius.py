@@ -218,6 +218,6 @@ def draw(fig, show_legend: bool = False):
     for tick_label in ax.get_xticklabels():
         tick_label.set_color(text_col)
     ax.set_xlim(-0.62, 0.62)
-    ax.set_ylim(-0.3, 8.8)
+    ax.set_ylim(0.0, 8.8)
     ax.set_yticks([0, 2, 4, 6, 8])
-    ax.set_ylabel(r"Correlation Length $\xi$ [$\mu\mathrm{m}$]")
+    ax.set_ylabel(r"$\xi$ [$\mu\mathrm{m}$]")

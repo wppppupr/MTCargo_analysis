@@ -124,5 +124,5 @@ def draw(fig, yscale="linear"):
     ax.set_xscale("log")
     ax.set_xlim(0.045, 3.6)
     ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
-    ax.set_ylabel(r"Information Transfer Efficiency $\eta = D^\mathrm{c}_{\mathrm{KL}} / D^\mathrm{MT}_{\mathrm{KL}}$")
-    ax.legend(handles=handles, loc="upper center", framealpha=0.88, markerscale=0.85, handlelength=1.4)
+    ax.set_ylabel(r"Information Transfer Efficiency $\eta$")
+    #ax.legend(handles=handles, loc="upper center", framealpha=0.88, markerscale=0.85, handlelength=1.4)

@@ -35,13 +35,10 @@ def draw(fig):
 
         d_val = grp["diameter_um"].iloc[0]
         if bname == "control" or pd.isna(d_val):
-            color = "white" if is_dark() else "#222222"
-            marker = "x"
-            label_prefix = "Control (no cargo)"
-        else:
-            d_um = float(d_val)
-            color, marker = get_bead_style(d_um=d_um, bead_name=str(bname))
-            label_prefix = f"{d_um:.2f} µm"
+            continue
+        d_um = float(d_val)
+        color, marker = get_bead_style(d_um=d_um, bead_name=str(bname))
+        label_prefix = f"{d_um:.2f} µm"
 
         r = grp["distance_um"].to_numpy(dtype=float)
         c = grp["mean_c"].to_numpy(dtype=float)
@@ -49,14 +46,15 @@ def draw(fig):
         xi_fit = grp["xi_bg_cond_fit_um"].iloc[0] if "xi_bg_cond_fit_um" in grp.columns else np.nan
         label = f"{label_prefix} ($\\xi={xi_fit:.1f}\\,\\mu\\mathrm{{m}}$)" if np.isfinite(xi_fit) else label_prefix
 
-        ax.fill_between(r, c - sem, c + sem, color=color, alpha=0.16, edgecolor="none")
+        #ax.fill_between(r, c - sem, c + sem, color=color, alpha=0.16, edgecolor="none")
         ax.errorbar(r, c, yerr=sem, fmt="none", ecolor=color, capsize=2.0, errorevery=3, alpha=0.8, zorder=3)
-        ax.plot(r, c, marker=marker, linestyle="-", markersize=3.0, markevery=3, color=color, label=label, zorder=4)
+        ax.plot(r, c, marker=marker, linestyle="-", markersize=3.0, markevery=3, color=color, label=label, zorder=4, lw=0)
 
     ax.axhline(0.0, color="#888888", linestyle=":", alpha=0.7)
-    ax.set_xlim(0.0, 25.0)
-    ax.set_ylim(-0.05, 1.05)
+    ax.set_xlim(0.0, 17.5)
+    ax.set_ylim(1e-2, 1.05)
+    ax.set_yscale('log')
     ax.set_xlabel(r"Distance $R_w$ [$\mu\mathrm{m}$]")
     ax.set_ylabel(r"Orientation correlation $C(r)$")
     #ax.legend(loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4)
-    #ax.grid(True, linestyle="--", alpha=0.35)
+    ax.grid(True, linestyle="--", alpha=0.35)
