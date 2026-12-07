@@ -101,5 +101,5 @@ def draw(fig):
         xscale="log",
         yscale="log",
         xlabel=r"Lag time $\Delta t$ [s]",
-        ylabel=r"MSD $\langle \Delta \boldsymbol{r}^2 \rangle$ [$\mu\mathrm{m}^2$]",
+        ylabel="TAMSD $\\langle \\Delta \\boldsymbol{r}^2 \\rangle$ [$\\mu\\mathrm{m}^2$]",
     )

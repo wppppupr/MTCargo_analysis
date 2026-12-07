@@ -62,8 +62,8 @@ def draw(fig):
     x_lock = 45.0 * np.pi / 512.0
     x_bulk = 45.0 * np.pi / 128.0
     ax.axhline(0.0, color="#666666", linestyle="--", alpha=0.7, zorder=1)
-    ax.axvline(x_lock, color="#888888", linestyle=":", alpha=0.7, zorder=1)
-    ax.axvline(x_bulk, color="#888888", linestyle="-.", alpha=0.7, zorder=1)
+    #ax.axvline(x_lock, color="#888888", linestyle=":", alpha=0.7, zorder=1)
+    #ax.axvline(x_bulk, color="#888888", linestyle="-.", alpha=0.7, zorder=1)
 
     m1_err = [np.clip(m1 - m1_lo, 0.0, None), np.clip(m1_hi - m1, 0.0, None)]
     m2_err = [np.clip(m2 - m2_lo, 0.0, None), np.clip(m2_hi - m2, 0.0, None)]
@@ -96,4 +96,4 @@ def draw(fig):
     ax.set_xlim(0.045, 3.2)
     ax.set_ylim(-0.22, 0.50)
     ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
-    ax.set_ylabel("Angular Moments")
+    ax.set_ylabel("Moments")

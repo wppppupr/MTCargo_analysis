@@ -66,12 +66,12 @@ def draw(fig):
     x_lock = 45.0 * np.pi / 512.0
     x_bulk = 45.0 * np.pi / 128.0
     ax.axvline(x_lock, color="#d95f02", linestyle="--", alpha=0.85, label=r"$x_{\mathrm{lock}} \approx 0.28$")
-    ax.axvline(x_bulk, color="#222222", linestyle=":", alpha=0.85, label=r"$x_{\mathrm{bulk}} \approx 1.10$")
-    ax.axhline(0.0, color="#888888", linestyle="-")
+    #ax.axvline(x_bulk, color="#222222", linestyle=":", alpha=0.85, label=r"$x_{\mathrm{bulk}} \approx 1.10$")
+    #ax.axhline(0.0, color="#888888", linestyle="-")
     ax.set_xscale("log")
     ax.set_xlim(0.045, 3.6)
     ax.set_ylim(-0.03, 0.3)
     ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
-    ax.set_ylabel(r"Potential Residual $\mathrm{RMSE}(\tilde{U}_{\mathrm{obs}} - \tilde{U}_{\mathrm{GvM}})$")
+    ax.set_ylabel(r"$\mathrm{RMSE}$")
     #ax.grid(True, which="both", linestyle=":", alpha=0.55)
     #ax.legend(loc="upper right", framealpha=0.92)

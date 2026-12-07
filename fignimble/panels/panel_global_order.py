@@ -17,6 +17,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent.parent
 EXP_CSV_CANDIDATES = [
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/global_order/global_nematic_polar_order_experiments.csv"),
+    Path("/Volumes/data-1/Sasaki/MTsingleBeads/figure/global_order/global_nematic_polar_order_experiments.csv"),
     Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/global_order/global_nematic_polar_order_experiments.csv"),
     ROOT / "figure" / "global_order" / "global_nematic_polar_order_experiments.csv",
     ROOT / "figure" / "global_nematic_polar_order_experiments.csv",
@@ -24,6 +25,7 @@ EXP_CSV_CANDIDATES = [
 ]
 SUMMARY_CSV_CANDIDATES = [
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/global_order/global_nematic_polar_order_summary.csv"),
+    Path("/Volumes/data-1/Sasaki/MTsingleBeads/figure/global_order/global_nematic_polar_order_summary.csv"),
     Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/global_order/global_nematic_polar_order_summary.csv"),
     ROOT / "figure" / "global_order" / "global_nematic_polar_order_summary.csv",
     ROOT / "figure" / "global_nematic_polar_order_summary.csv",
@@ -175,7 +177,7 @@ def draw(fig):
             )
 
         ax.text(
-            cat_x, 0.71,
+            cat_x, 0.94,
             rf"${mean:.2f} \pm {sd:.2f}$",
             ha="center", va="center", color=text_col, zorder=5,
         )
