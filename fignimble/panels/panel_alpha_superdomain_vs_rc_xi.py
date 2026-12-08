@@ -10,6 +10,10 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/msd/alpha_superdomain_vs_delta_u_prop_summary.csv"),
+    Path("/Volumes/data-1/Sasaki/MTsingleBeads/figure/msd/alpha_superdomain_vs_delta_u_prop_summary.csv"),
+    Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/msd/alpha_superdomain_vs_delta_u_prop_summary.csv"),
+    ROOT / "figure" / "msd" / "alpha_superdomain_vs_delta_u_prop_summary.csv",
     ROOT / "alpha_superdomain_vs_delta_u_prop_summary.csv",
     ROOT / "figure" / "alpha_superdomain_vs_delta_u_prop_summary.csv",
 ]
