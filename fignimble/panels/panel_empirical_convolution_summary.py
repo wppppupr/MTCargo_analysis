@@ -1,4 +1,4 @@
-"""Fignimble panel comparing observed D_KL and empirical circular convolution predictions vs R_c / xi."""
+"""Fignimble panel comparing observed D_KL and empirical circular convolution predictions vs 2R_c / xi."""
 
 from pathlib import Path
 
@@ -38,7 +38,7 @@ def source_data(mode="dkl", show_common_06=False):
 
 
 def draw(fig, mode="dkl", show_common_06=False):
-    """Draw observed vs empirical circular convolution information metrics vs R_c / xi."""
+    """Draw observed vs empirical circular convolution information metrics vs 2R_c / xi."""
     ax = fig.add_subplot(111)
     csv_path = _resolve_csv()
     if csv_path is None:
@@ -56,8 +56,8 @@ def draw(fig, mode="dkl", show_common_06=False):
     ref_col = "#bbbbbb" if dark else "#555555"
     bg_col = "black" if dark else "white"
 
-    x = df["rc_over_xi"].to_numpy(dtype=float)
-    ax.axvline(1.0, color=ref_col, linestyle="-.", alpha=0.7, zorder=1, label=r"$R_c / \xi = 1$")
+    x = 2.0 * df["rc_over_xi"].to_numpy(dtype=float)
+    ax.axvline(1.0, color=ref_col, linestyle="-.", alpha=0.7, zorder=1, label=r"$2R_c / \xi = 1$")
     ax.axhline(0.0, color="#888888", linestyle="-", alpha=0.45, zorder=1)
 
     if mode == "mismatch":
@@ -105,9 +105,9 @@ def draw(fig, mode="dkl", show_common_06=False):
         )
 
     ax.set_xscale("log")
-    ax.set_xlim(0.045, 3.6)
+    ax.set_xlim(0.09, 7.2)
     ax.set_ylim(*ylim)
-    ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
+    ax.set_xlabel(r"Dimensionless Cargo Diameter $2R_c / \xi$")
     ax.set_ylabel(ylabel)
     ax.legend(
         loc=legend_loc,
@@ -119,5 +119,5 @@ def draw(fig, mode="dkl", show_common_06=False):
 
 
 def draw_mismatch(fig, show_common_06=False):
-    """Draw residual KL divergence D_KL(P_cargo || P_conv) vs R_c / xi."""
+    """Draw residual KL divergence D_KL(P_cargo || P_conv) vs 2R_c / xi."""
     draw(fig, mode="mismatch", show_common_06=show_common_06)

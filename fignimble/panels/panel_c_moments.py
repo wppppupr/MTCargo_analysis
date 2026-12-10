@@ -1,4 +1,4 @@
-"""Single-axis angular moments (m1 = <cos theta>, m2 = <cos 2theta>) vs R_c / xi."""
+"""Single-axis angular moments (m1 = <cos theta>, m2 = <cos 2theta>) vs 2R_c / xi."""
 
 from pathlib import Path
 import numpy as np
@@ -12,6 +12,17 @@ except ImportError:
     def is_dark():
         return False
 
+import importlib.util as _importlib_util
+
+_xhelper_spec = _importlib_util.spec_from_file_location(
+    "_xi_perp_helper_local", Path(__file__).resolve().parent / "_xi_perp_helper.py"
+)
+_xhelper = _importlib_util.module_from_spec(_xhelper_spec)
+_xhelper_spec.loader.exec_module(_xhelper)
+get_x_arrays = _xhelper.get_x_arrays
+set_log_x_axis = _xhelper.set_log_x_axis
+sort_df_by_x_mode = _xhelper.sort_df_by_x_mode
+
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
@@ -23,14 +34,14 @@ CSV_CANDIDATES = [
 ]
 
 
-def source_data():
+def source_data(x_mode="xi", xscale="log", xlim=None):
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:
         return pd.DataFrame()
-    return pd.read_csv(csv_path).sort_values("rc_over_xi").reset_index(drop=True)
+    return sort_df_by_x_mode(pd.read_csv(csv_path), x_mode=x_mode)
 
 
-def draw(fig):
+def draw(fig, x_mode="xi", xscale="log", xlim=None):
     """Draw single-axis 1st and 2nd moments (m1 = <cos theta>, m2 = <cos 2theta>) with direct labels."""
     ax = fig.add_subplot(111)
 
@@ -44,8 +55,8 @@ def draw(fig):
         ax.set_axis_off()
         return
 
-    df = pd.read_csv(csv_path).sort_values("rc_over_xi").reset_index(drop=True)
-    x = df["rc_over_xi"].to_numpy(dtype=float)
+    df = sort_df_by_x_mode(pd.read_csv(csv_path), x_mode=x_mode)
+    x, _, xlabel, _ = get_x_arrays(df, x_mode=x_mode)
 
     dark = is_dark()
     c1 = "#F8FAFC" if dark else METRIC_PALETTE[0]
@@ -62,7 +73,7 @@ def draw(fig):
     x_lock = 45.0 * np.pi / 512.0
     x_bulk = 45.0 * np.pi / 128.0
     ax.axhline(0.0, color="#666666", linestyle="--", alpha=0.7, zorder=1)
-    #ax.axvline(x_lock, color="#888888", linestyle=":", alpha=0.7, zorder=1)
+    ax.axvline(1, color="#888888", linestyle=":", alpha=0.7, zorder=1)
     #ax.axvline(x_bulk, color="#888888", linestyle="-.", alpha=0.7, zorder=1)
 
     m1_err = [np.clip(m1 - m1_lo, 0.0, None), np.clip(m1_hi - m1, 0.0, None)]
@@ -92,8 +103,9 @@ def draw(fig):
         borderpad=0.1,
     )
 
-    ax.set_xscale("log")
-    ax.set_xlim(0.045, 3.2)
+    set_log_x_axis(
+        ax, x_mode, xlabel, xlim_xi=(0.09, 6.4), xlim_xi_perp=(0.095, 10.5),
+        xscale=xscale, xlim=xlim,
+    )
     ax.set_ylim(-0.22, 0.50)
-    ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
     ax.set_ylabel("Moments")

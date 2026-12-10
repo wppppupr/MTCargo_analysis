@@ -1,4 +1,4 @@
-"""Panel (c): Potential well depth Delta U_MT vs Delta U_cargo against R_c / xi."""
+"""Panel (c): Potential well depth Delta U_MT vs Delta U_cargo against 2R_c / xi."""
 
 from pathlib import Path
 
@@ -42,7 +42,7 @@ def source_data():
 def draw_on_ax(ax, df: pd.DataFrame):
     """Draw MT landscape vs observed cargo potential well depth on a provided Axes."""
     df = df.sort_values("rc_over_xi").reset_index(drop=True)
-    x = df["rc_over_xi"].to_numpy(dtype=float)
+    x = 2.0 * df["rc_over_xi"].to_numpy(dtype=float)
     du_mt = df["dU_mt"].to_numpy(dtype=float)
     du_cargo = df["dU_cargo"].to_numpy(dtype=float)
 
@@ -78,7 +78,7 @@ def draw_on_ax(ax, df: pd.DataFrame):
         bname = str(r["bead_name"])
         d_um = float(r["diameter_um"])
         _, marker = get_bead_style(d_um=d_um, bead_name=bname)
-        xv = float(r["rc_over_xi"])
+        xv = 2.0 * float(r["rc_over_xi"])
         ym = float(r["dU_mt"])
         yc = float(r["dU_cargo"])
 
@@ -117,19 +117,19 @@ def draw_on_ax(ax, df: pd.DataFrame):
             markerfacecolor=COLOR_CARGO, markeredgecolor=edge_col,
             label=r"$\Delta\tilde{U}_{\mathrm{cargo}}$ (Observed cargo, 95% CI)",
         ),
-        Line2D([0], [0], color=ref_col, linestyle="-.", alpha=0.7, label=r"$R_c / \xi = 1$"),
+        Line2D([0], [0], color=ref_col, linestyle="-.", alpha=0.7, label=r"$2R_c / \xi = 1$"),
     ]
 
     ax.set_xscale("log")
-    ax.set_xlim(0.045, 3.6)
+    ax.set_xlim(0.09, 7.2)
     ax.set_ylim(-0.35, 8.4)
-    ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
+    ax.set_xlabel(r"Dimensionless Cargo Diameter $2R_c / \xi$")
     ax.set_ylabel(r"Effective Potential Depth $\Delta\tilde{U}$")
     ax.legend(handles=handles, loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4, facecolor=bg_col)
 
 
 def draw(fig):
-    """Draw MT landscape vs observed cargo well depth vs Rc / xi."""
+    """Draw MT landscape vs observed cargo well depth vs 2R_c / xi."""
     ax = fig.add_subplot(111)
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:

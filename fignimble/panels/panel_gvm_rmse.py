@@ -21,7 +21,7 @@ def _fmt_diam(d_um: float) -> str:
 
 
 def draw(fig):
-    """Draw zero-fitting GvM potential residual (RMSE) vs Rc / xi."""
+    """Draw zero-fitting GvM potential residual (RMSE) vs 2R_c / xi."""
     ax = fig.add_subplot(111)
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:
@@ -31,7 +31,7 @@ def draw(fig):
         return
 
     df_out = pd.read_csv(csv_path).sort_values("rc_over_xi")
-    ax.plot(df_out["rc_over_xi"], df_out["rmse_U_obs_vs_GvM"], "-", color="#444444", alpha=0.65, zorder=2)
+    ax.plot(2.0 * df_out["rc_over_xi"], df_out["rmse_U_obs_vs_GvM"], "-", color="#444444", alpha=0.65, zorder=2)
 
     offsets = {
         "beads06um": (8, 6, "left", "bottom"),
@@ -45,15 +45,17 @@ def draw(fig):
     for _, r in df_out.iterrows():
         bname = r["bead_name"]
         color, marker = get_bead_style(bead_name=bname)
+        xv = 2.0 * float(r["rc_over_xi"])
+        xerr_v = 2.0 * float(r["rc_over_xi_sem"])
         yv = float(r["rmse_U_obs_vs_GvM"])
         yerr = [[max(0.0, yv - float(r["rmse_ci_low"]))], [max(0.0, float(r["rmse_ci_high"]) - yv)]]
-        ax.errorbar(r["rc_over_xi"], yv, yerr=yerr, xerr=r["rc_over_xi_sem"],
+        ax.errorbar(xv, yv, yerr=yerr, xerr=xerr_v,
                     fmt=marker, color=color, markersize=4.5, markeredgecolor="#222222",
                     ecolor=color, capsize=3.0, zorder=4)
         dx, dy, ha, va = offsets.get(bname, (6, 4, "left", "center"))
         ax.annotate(
             rf"{_fmt_diam(r['diameter_um'])} $\mu$m",
-            xy=(r["rc_over_xi"], yv),
+            xy=(xv, yv),
             xytext=(dx, dy),
             textcoords="offset points",
             ha=ha,
@@ -63,15 +65,15 @@ def draw(fig):
             zorder=5,
         )
 
-    x_lock = 45.0 * np.pi / 512.0
-    x_bulk = 45.0 * np.pi / 128.0
-    ax.axvline(x_lock, color="#d95f02", linestyle="--", alpha=0.85, label=r"$x_{\mathrm{lock}} \approx 0.28$")
-    #ax.axvline(x_bulk, color="#222222", linestyle=":", alpha=0.85, label=r"$x_{\mathrm{bulk}} \approx 1.10$")
+    x_lock = 2.0 * 45.0 * np.pi / 512.0
+    x_bulk = 2.0 * 45.0 * np.pi / 128.0
+    ax.axvline(1.0, color="#d95f02", linestyle="--", alpha=0.85, label=r"$x_{\mathrm{lock}} \approx 0.55$")
+    #ax.axvline(x_bulk, color="#222222", linestyle=":", alpha=0.85, label=r"$x_{\mathrm{bulk}} \approx 2.21$")
     #ax.axhline(0.0, color="#888888", linestyle="-")
     ax.set_xscale("log")
-    ax.set_xlim(0.045, 3.6)
+    ax.set_xlim(0.09, 7.2)
     ax.set_ylim(-0.03, 0.3)
-    ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
+    ax.set_xlabel(r"Dimensionless Cargo Diameter $2R_c / \xi$")
     ax.set_ylabel(r"$\mathrm{RMSE}$")
     #ax.grid(True, which="both", linestyle=":", alpha=0.55)
     #ax.legend(loc="upper right", framealpha=0.92)

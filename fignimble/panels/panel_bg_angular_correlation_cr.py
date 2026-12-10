@@ -47,11 +47,11 @@ def draw(fig):
         label = f"{label_prefix} ($\\xi={xi_fit:.1f}\\,\\mu\\mathrm{{m}}$)" if np.isfinite(xi_fit) else label_prefix
 
         #ax.fill_between(r, c - sem, c + sem, color=color, alpha=0.16, edgecolor="none")
-        ax.errorbar(r, c, yerr=sem, fmt="none", ecolor=color, capsize=2.0, errorevery=3, alpha=0.8, zorder=3)
-        ax.plot(r, c, marker=marker, linestyle="-", markersize=3.0, markevery=3, color=color, label=label, zorder=4, lw=0)
+        ax.errorbar(r, c, yerr=sem, fmt="none", ecolor=color, capsize=2.0, errorevery=2, alpha=0.8, zorder=3)
+        ax.plot(r, c, marker=marker, linestyle="-", markersize=3.0, markevery=2, color=color, label=label, zorder=4, lw=0)
 
     ax.axhline(0.0, color="#888888", linestyle=":", alpha=0.7)
-    ax.set_xlim(0.0, 17.5)
+    ax.set_xlim(0.0, 10.0)
     ax.set_ylim(1e-2, 1.05)
     ax.set_yscale('log')
     ax.set_xlabel(r"Distance $R_w$ [$\mu\mathrm{m}$]")

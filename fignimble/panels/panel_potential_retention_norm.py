@@ -43,7 +43,7 @@ def source_data():
 def draw_on_ax(ax, df: pd.DataFrame):
     """Draw normalized well-depth retention Delta U(x) / Delta U(0.63 um) on a provided Axes."""
     df = df.sort_values("rc_over_xi").reset_index(drop=True)
-    x = df["rc_over_xi"].to_numpy(dtype=float)
+    x = 2.0 * df["rc_over_xi"].to_numpy(dtype=float)
     mt_norm = df["dU_mt_norm"].to_numpy(dtype=float)
     cargo_norm = df["dU_cargo_norm"].to_numpy(dtype=float)
 
@@ -85,7 +85,7 @@ def draw_on_ax(ax, df: pd.DataFrame):
         bname = str(r["bead_name"])
         d_um = float(r["diameter_um"])
         _, marker = get_bead_style(d_um=d_um, bead_name=bname)
-        xv = float(r["rc_over_xi"])
+        xv = 2.0 * float(r["rc_over_xi"])
         ym = float(r["dU_mt_norm"])
         yc = float(r["dU_cargo_norm"])
 
@@ -116,7 +116,7 @@ def draw_on_ax(ax, df: pd.DataFrame):
     r20 = df[df["bead_name"] == "beads20um"]
     if not r20.empty:
         r20_row = r20.iloc[0]
-        x20 = float(r20_row["rc_over_xi"])
+        x20 = 2.0 * float(r20_row["rc_over_xi"])
         y20_m = float(r20_row["dU_mt_norm"])
         y20_c = float(r20_row["dU_cargo_norm"])
         ax.annotate(
@@ -148,19 +148,19 @@ def draw_on_ax(ax, df: pd.DataFrame):
             markerfacecolor=COLOR_CARGO, markeredgecolor=edge_col,
             label=r"$\Delta\tilde{U}_{\mathrm{cargo}}(x) / \Delta\tilde{U}_{\mathrm{cargo}}(0.63)$",
         ),
-        Line2D([0], [0], color=ref_col, linestyle="-.", alpha=0.7, label=r"$R_c / \xi = 1$"),
+        Line2D([0], [0], color=ref_col, linestyle="-.", alpha=0.7, label=r"$2R_c / \xi = 1$"),
     ]
 
     ax.set_xscale("log")
-    ax.set_xlim(0.045, 4.4)
+    ax.set_xlim(0.09, 8.8)
     ax.set_ylim(-0.12, 1.32)
-    ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
+    ax.set_xlabel(r"Dimensionless Cargo Diameter $2R_c / \xi$")
     ax.set_ylabel(r"Normalized Depth $\Delta\tilde{U} / \Delta\tilde{U}(0.63\,\mu\mathrm{m})$")
     ax.legend(handles=handles, loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4, facecolor=bg_col)
 
 
 def draw(fig):
-    """Draw normalized well-depth retention vs Rc / xi."""
+    """Draw normalized well-depth retention vs 2R_c / xi."""
     ax = fig.add_subplot(111)
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:

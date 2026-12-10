@@ -10,6 +10,17 @@ except ImportError:
     def is_dark():
         return False
 
+import importlib.util as _importlib_util
+
+_xhelper_spec = _importlib_util.spec_from_file_location(
+    "_xi_perp_helper_local", Path(__file__).resolve().parent / "_xi_perp_helper.py"
+)
+_xhelper = _importlib_util.module_from_spec(_xhelper_spec)
+_xhelper_spec.loader.exec_module(_xhelper)
+get_x_arrays = _xhelper.get_x_arrays
+set_log_x_axis = _xhelper.set_log_x_axis
+sort_df_by_x_mode = _xhelper.sort_df_by_x_mode
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/data_processing_inequality_summary.csv"),
@@ -29,15 +40,15 @@ def _fmt_diam(d_um: float) -> str:
     return f"{v:.2f}"
 
 
-def source_data(yscale="linear"):
+def source_data(yscale="linear", x_mode="xi", xscale="log", xlim=None):
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:
         return pd.DataFrame()
-    return pd.read_csv(csv_path).sort_values("rc_over_xi").reset_index(drop=True)
+    return sort_df_by_x_mode(pd.read_csv(csv_path), x_mode=x_mode)
 
 
-def draw(fig, yscale="linear"):
-    """Draw model-free information transfer efficiency eta = D_KL / D_MT vs Rc / xi."""
+def draw(fig, yscale="linear", x_mode="xi", xscale="log", xlim=None):
+    """Draw model-free information transfer efficiency eta = D_KL / D_MT vs 2R_c / xi (or xi_perp)."""
     ax = fig.add_subplot(111)
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:
@@ -49,8 +60,8 @@ def draw(fig, yscale="linear"):
         ax.set_axis_off()
         return
 
-    df = pd.read_csv(csv_path).sort_values("rc_over_xi").reset_index(drop=True)
-    x = df["rc_over_xi"].to_numpy(dtype=float)
+    df = sort_df_by_x_mode(pd.read_csv(csv_path), x_mode=x_mode)
+    x, xerr_arr, xlabel, ref_lbl = get_x_arrays(df, x_mode=x_mode)
     y = df["info_efficiency_D_KL_over_D_MT"].to_numpy(dtype=float)
 
     edge_col = "white" if is_dark() else "#222222"
@@ -82,15 +93,14 @@ def draw(fig, yscale="linear"):
         }
         ax.set_ylim(0.0, 0.20)
 
-    has_xerr = "rc_over_xi_sem" in df.columns
     has_yerr = "eta_info_ci_low" in df.columns and "eta_info_ci_high" in df.columns
 
-    for _, r in df.iterrows():
+    for i, r in df.iterrows():
         bname = str(r["bead_name"]) if "bead_name" in df.columns else None
         color, marker = get_bead_style(d_um=r["diameter_um"], bead_name=bname)
-        xv = float(r["rc_over_xi"])
+        xv = float(x[i])
         yv = float(r["info_efficiency_D_KL_over_D_MT"])
-        xerr_i = float(r["rc_over_xi_sem"]) if has_xerr else None
+        xerr_i = float(xerr_arr[i]) if xerr_arr is not None else None
         yerr_i = None
         if has_yerr:
             lo = max(1e-4 if yscale == "log" else 0.0, float(r["eta_info_ci_low"]))
@@ -118,11 +128,12 @@ def draw(fig, yscale="linear"):
     handles = [
         Line2D([0], [0], color=line_col, linestyle="-", marker="o", markersize=4.5,
                markerfacecolor="#7f7f7f", markeredgecolor=edge_col, label=r"$\eta = D^\mathrm{c}_{\mathrm{KL}} / D^\mathrm{MT}_{\mathrm{KL}}$ (95% CI)"),
-        Line2D([0], [0], color=ref_col, linestyle="-.", alpha=0.7, label=r"$R_c / \xi = 1$"),
+        Line2D([0], [0], color=ref_col, linestyle="-.", alpha=0.7, label=ref_lbl),
     ]
 
-    ax.set_xscale("log")
-    ax.set_xlim(0.045, 3.6)
-    ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
+    set_log_x_axis(
+        ax, x_mode, xlabel, xlim_xi=(0.09, 7.2), xlim_xi_perp=(0.095, 10.5),
+        xscale=xscale, xlim=xlim,
+    )
     ax.set_ylabel(r"Information Transfer Efficiency $\eta$")
     #ax.legend(handles=handles, loc="upper center", framealpha=0.88, markerscale=0.85, handlelength=1.4)

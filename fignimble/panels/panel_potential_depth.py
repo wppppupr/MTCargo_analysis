@@ -1,4 +1,4 @@
-"""Effective potential well depth Delta U_eff vs dimensionless radius R_c / xi."""
+"""Effective potential well depth Delta U_eff vs dimensionless diameter 2R_c / xi."""
 
 from pathlib import Path
 
@@ -29,6 +29,17 @@ except ImportError:
     def is_dark():
         return False
 
+import importlib.util as _importlib_util
+
+_xhelper_spec = _importlib_util.spec_from_file_location(
+    "_xi_perp_helper_local", Path(__file__).resolve().parent / "_xi_perp_helper.py"
+)
+_xhelper = _importlib_util.module_from_spec(_xhelper_spec)
+_xhelper_spec.loader.exec_module(_xhelper)
+get_x_arrays = _xhelper.get_x_arrays
+set_log_x_axis = _xhelper.set_log_x_axis
+sort_df_by_x_mode = _xhelper.sort_df_by_x_mode
+
 
 ROOT = Path(__file__).resolve().parents[2]
 CSV_CANDIDATES = [
@@ -58,15 +69,15 @@ def _fmt_diam(d_um: float) -> str:
     return f"{v:.2f}"
 
 
-def source_data(yscale="linear", show_fit=False):
+def source_data(yscale="linear", show_fit=False, x_mode="xi", xscale="log", xlim=None):
     csv_path = _resolve_csv(CSV_CANDIDATES)
     if csv_path is None:
         return pd.DataFrame()
-    return pd.read_csv(csv_path).sort_values("rc_over_xi").reset_index(drop=True)
+    return sort_df_by_x_mode(pd.read_csv(csv_path), x_mode=x_mode)
 
 
-def draw(fig, yscale="linear", show_fit=False):
-    """Draw empirical Delta U_tilde_eff vs R_c / xi with optional exponential decay fit."""
+def draw(fig, yscale="linear", show_fit=False, x_mode="xi", xscale="log", xlim=None):
+    """Draw empirical Delta U_tilde_eff vs 2R_c / xi (or 2R_c / xi_perp) with optional exponential decay fit."""
     ax = fig.add_subplot(111)
     csv_path = _resolve_csv(CSV_CANDIDATES)
     if csv_path is None:
@@ -78,14 +89,25 @@ def draw(fig, yscale="linear", show_fit=False):
         ax.set_axis_off()
         return
 
-    df = pd.read_csv(csv_path).sort_values("rc_over_xi").reset_index(drop=True)
+    df = sort_df_by_x_mode(pd.read_csv(csv_path), x_mode=x_mode)
     dark = is_dark()
     edge_col = "white" if dark else "#222222"
     ref_col = "#bbbbbb" if dark else "#555555"
     line_col = "#aaaaaa" if dark else "#444444"
     bg_col = "black" if dark else "white"
 
-    x = df["rc_over_xi"].to_numpy(dtype=float)
+    x, xerr_arr, xlabel, ref_lbl = get_x_arrays(df, x_mode=x_mode)
+    if x_mode == "xi_perp":
+        txt_x = 9.8
+        fit_span = (0.11, 9.0)
+    elif x_mode == "x_eff":
+        txt_x = 0.96
+        fit_span = (0.11, 0.90)
+    else:
+        txt_x = 6.70
+        fit_span = (0.10, 6.0)
+    if xlim is not None:
+        txt_x = min(txt_x, float(xlim[1]) * 0.96)
     y = df["delta_U_eff"].to_numpy(dtype=float)
     lo = df["delta_U_ci_low"].to_numpy(dtype=float)
     hi = df["delta_U_ci_high"].to_numpy(dtype=float)
@@ -120,8 +142,8 @@ def draw(fig, yscale="linear", show_fit=False):
     ax.axvline(1.0, color=ref_col, linestyle="-.", alpha=0.7, zorder=1)
 
     y_lbl_hi, y_lbl_lo = (1.12, 0.89) if yscale == "log" else (1.07, 0.93)
-    ax.text(3.35, y_lbl_hi, "Alignment-\ndominated", ha="right", va="bottom", color=align_fg, zorder=2)
-    ax.text(3.35, y_lbl_lo, "Noise-\ndominated", ha="right", va="top", color=noise_fg, zorder=2)
+    ax.text(txt_x, y_lbl_hi, "Alignment-\ndominated", ha="right", va="bottom", color=align_fg, zorder=2)
+    ax.text(txt_x, y_lbl_lo, "Noise-\ndominated", ha="right", va="top", color=noise_fg, zorder=2)
 
     fit_lam = None
     if show_fit and len(x) >= 3:
@@ -131,8 +153,8 @@ def draw(fig, yscale="linear", show_fit=False):
             def _exp_decay(xv, u0, lam):
                 return u0 * np.exp(-xv / lam)
 
-            popt, _ = curve_fit(_exp_decay, x, y, p0=[float(np.max(y)), 0.5], maxfev=5000)
-            xf = np.geomspace(0.05, 3.0, 200)
+            popt, _ = curve_fit(_exp_decay, x, y, p0=[float(np.max(y)), 1.0], maxfev=5000)
+            xf = np.geomspace(fit_span[0], fit_span[1], 200)
             yf = _exp_decay(xf, *popt)
             ax.plot(xf, yf, "--", color=line_col, alpha=0.75, zorder=2)
             fit_lam = float(popt[1])
@@ -157,7 +179,7 @@ def draw(fig, yscale="linear", show_fit=False):
         color, marker = get_bead_style(d_um=d_um, bead_name=bead)
         x_i = float(x[i])
         y_i = float(y[i])
-        xerr_i = float(row["rc_over_xi_sem"]) if pd.notna(row.get("rc_over_xi_sem")) else None
+        xerr_i = float(xerr_arr[i]) if (xerr_arr is not None and pd.notna(xerr_arr[i])) else None
 
         ax.errorbar(
             x_i,
@@ -210,17 +232,17 @@ def draw(fig, yscale="linear", show_fit=False):
         ),
         Line2D(
             [0], [0], color=ref_col, linestyle="-.", alpha=0.7,
-            label=r"$R_c / \xi = 1$",
+            label=ref_lbl,
         ),
     ])
 
-    ax.set_xscale("log")
     if yscale == "log":
         ax.set_yscale("log")
     ax.set_ylim(y_bot, y_top)
-    ax.set_xlim(0.045, 3.6)
-
-    ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
+    set_log_x_axis(
+        ax, x_mode, xlabel, xlim_xi=(0.09, 7.2), xlim_xi_perp=(0.095, 10.5),
+        xscale=xscale, xlim=xlim,
+    )
     ax.set_ylabel(r"Effective Potential Depth $\Delta\tilde{U}_{\mathrm{eff}}$")
     #ax.legend(handles=handles, loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4, facecolor=bg_col, fontsize=6.2)
 
@@ -244,7 +266,7 @@ def draw_decomposition(fig):
     ref_col = "#bbbbbb" if dark else "#555555"
     bg_col = "black" if dark else "white"
 
-    x = df["rc_over_xi"].to_numpy(dtype=float)
+    x = 2.0 * df["rc_over_xi"].to_numpy(dtype=float)
     series = [
         ("du_emp_bar", "du_emp_bar_ci_lo", "du_emp_bar_ci_hi", "o", COLOR_CARGO, "-", "Empirical barrier"),
         ("du_gvm_bar", "du_gvm_bar_ci_lo", "du_gvm_bar_ci_hi", "s", total_col, "--", "GvM total barrier"),
@@ -274,8 +296,8 @@ def draw_decomposition(fig):
         )
 
     ax.set_xscale("log")
-    ax.set_xlim(0.045, 3.3)
-    ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
+    ax.set_xlim(0.09, 6.6)
+    ax.set_xlabel(r"Dimensionless Cargo Diameter $2R_c / \xi$")
     ax.set_ylabel(r"Effective Potential Depth $\Delta\tilde{U}_{\mathrm{eff}}$")
     ax.legend(
         loc="upper right",

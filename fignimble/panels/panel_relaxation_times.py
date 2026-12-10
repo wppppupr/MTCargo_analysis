@@ -13,7 +13,7 @@ CSV_CANDIDATES = [
 
 
 def draw(fig):
-    """Draw relaxation times (tau_u_Lag, tau_v_slow, tau_GK) vs Rc / xi."""
+    """Draw relaxation times (tau_u_Lag, tau_v_slow, tau_GK) vs 2R_c / xi."""
     ax = fig.add_subplot(111)
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:
@@ -22,7 +22,7 @@ def draw(fig):
         return
 
     df = pd.read_csv(csv_path).sort_values("rc_over_xi")
-    x = df["rc_over_xi"].to_numpy(dtype=float)
+    x = 2.0 * df["rc_over_xi"].to_numpy(dtype=float)
 
     candidates = [
         ("tau_u_lag_s", COLOR_MT, "o", "-", r"$\tau_{\bar{\mathbf{u}}}^{\mathrm{Lag}}$ (flow)"),
@@ -46,8 +46,8 @@ def draw(fig):
 
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xlim(0.045, 3.2)
-    ax.set_xlabel(r"Dimensionless Cargo Radius $R_c / \xi$")
+    ax.set_xlim(0.09, 6.4)
+    ax.set_xlabel(r"Dimensionless Cargo Diameter $2R_c / \xi$")
     ax.set_ylabel(r"Relaxation Time $\tau$ [s]")
     ax.legend(loc="best", framealpha=0.88, markerscale=0.85, handlelength=1.4)
     #ax.grid(True, which="both", linestyle="--", alpha=0.35)
