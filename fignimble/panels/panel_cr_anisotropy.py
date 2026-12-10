@@ -97,11 +97,11 @@ def draw(fig):
         m = sub[f"{prefix}_mean"].to_numpy(dtype=float)
         s = sub[f"{prefix}_sem"].to_numpy(dtype=float)
         pos = np.isfinite(m) & (m > 1e-3)
-        ax.fill_between(
-            r[pos],
-            np.clip(m[pos] - s[pos], 1e-3, None),
-            np.clip(m[pos] + s[pos], 1e-3, None),
-            color=col, alpha=0.18, edgecolor="none", zorder=2,
+        lo_clip = np.clip(m[pos] - s[pos], 1e-3, None)
+        yerr = [np.maximum(0.0, m[pos] - lo_clip), np.maximum(0.0, s[pos])]
+        ax.errorbar(
+            r[pos], m[pos], yerr=yerr, fmt="none",
+            ecolor=col, capsize=2.0, errorevery=2, alpha=0.8, zorder=3,
         )
         ax.plot(
             r[pos], m[pos], marker=marker, linestyle="none",

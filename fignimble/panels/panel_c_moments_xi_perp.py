@@ -10,9 +10,13 @@ _base = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_base)
 
 
-def source_data(xscale="log", xlim=None):
-    return _base.source_data(x_mode="xi_perp", xscale=xscale, xlim=xlim)
+def source_data(xscale="linear", xlim=None, yscale="log", ylim=None, show_guides=True):
+    return _base.source_data(
+        x_mode="xi_perp", xscale=xscale, xlim=xlim, yscale=yscale, ylim=ylim, show_guides=show_guides,
+    )
 
 
-def draw(fig, xscale="log", xlim=None):
-    _base.draw(fig, x_mode="xi_perp", xscale=xscale, xlim=xlim)
+def draw(fig, xscale="linear", xlim=None, yscale="log", ylim=None, show_guides=True):
+    _base.draw(
+        fig, x_mode="xi_perp", xscale=xscale, xlim=xlim, yscale=yscale, ylim=ylim, show_guides=show_guides,
+    )

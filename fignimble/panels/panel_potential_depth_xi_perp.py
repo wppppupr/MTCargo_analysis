@@ -14,5 +14,5 @@ def source_data(yscale="linear", show_fit=False, xscale="log", xlim=None):
     return _base.source_data(yscale=yscale, show_fit=show_fit, x_mode="xi_perp", xscale=xscale, xlim=xlim)
 
 
-def draw(fig, yscale="linear", show_fit=False, xscale="log", xlim=None):
+def draw(fig, yscale="log", show_fit=False, xscale="linear", xlim=None):
     _base.draw(fig, yscale=yscale, show_fit=show_fit, x_mode="xi_perp", xscale=xscale, xlim=xlim)

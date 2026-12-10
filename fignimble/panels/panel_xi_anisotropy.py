@@ -1,4 +1,4 @@
-"""2-category beeswarm comparison of directional MT correlation lengths xi_par vs xi_perp."""
+"""3-category beeswarm comparison of MT correlation lengths xi_par, xi_iso, and xi_perp."""
 
 from pathlib import Path
 import numpy as np
@@ -46,7 +46,7 @@ def source_data(show_legend: bool = True):
 
 
 def draw(fig, show_legend: bool = True):
-    """Draw 2-category beeswarm comparison of parallel xi_par vs perpendicular xi_perp."""
+    """Draw 3-category beeswarm comparison of parallel xi_par, isotropic xi_iso, and perpendicular xi_perp."""
     ax = fig.add_subplot(111)
     csv_path = _resolve_csv(EXP_CSV_CANDIDATES)
     if csv_path is None:
@@ -71,12 +71,14 @@ def draw(fig, show_legend: bool = True):
     if dark:
         categories = [
             (0.0, "xi_par_um", "#38BDF8", 0.25, "#7DD3FC", "#7DD3FC", 17.8),
-            (1.0, "xi_perp_um", "#FB923C", 0.25, "#FDBA74", "#FDBA74", 8.3),
+            (1.0, "xi_iso_um", "#34D399", 0.25, "#6EE7B7", "#6EE7B7", 10.1),
+            (2.0, "xi_perp_um", "#FB923C", 0.25, "#FDBA74", "#FDBA74", 8.3),
         ]
     else:
         categories = [
             (0.0, "xi_par_um", "#BAE6FD", 0.55, "#0284C7", "#0369A1", 17.8),
-            (1.0, "xi_perp_um", "#FED7AA", 0.55, "#F97316", "#EA580C", 8.3),
+            (1.0, "xi_iso_um", "#A7F3D0", 0.55, COLOR_MT, "#059669", 10.1),
+            (2.0, "xi_perp_um", "#FED7AA", 0.55, "#F97316", "#EA580C", 8.3),
         ]
 
     for cat_x, col_name, fill_col, fill_alpha, stroke_col, text_col, lbl_y in categories:
@@ -87,7 +89,7 @@ def draw(fig, show_legend: bool = True):
         ax.boxplot(
             [vals],
             positions=[cat_x],
-            widths=0.56,
+            widths=0.52,
             whis=(0, 100),
             showfliers=False,
             patch_artist=True,
@@ -102,7 +104,7 @@ def draw(fig, show_legend: bool = True):
             medianprops=dict(color=stroke_col, zorder=5),
         )
 
-        x_offs = _beeswarm_offsets(vals, diams, dx_min=0.075, dy_min=1.05)
+        x_offs = _beeswarm_offsets(vals, diams, dx_min=0.07, dy_min=1.05)
         for i, row in df.iterrows():
             bname = str(row["bead_name"]) if "bead_name" in df.columns else None
             color, marker = get_bead_style(d_um=row["diameter_um"], bead_name=bname)
@@ -127,11 +129,11 @@ def draw(fig, show_legend: bool = True):
     ratios = df["anisotropy_ratio"].to_numpy(dtype=float)
     r_mean = float(np.mean(ratios))
     r_sd = float(np.std(ratios, ddof=1)) if len(ratios) > 1 else 0.0
-    ax.text(
-        1.0, 10.6,
-        rf"$\xi_{{\parallel}} / \xi_{{\perp}} = {r_mean:.2f} \pm {r_sd:.2f}$",
-        ha="center", va="center", color=ratio_col, zorder=5,
-    )
+    #ax.text(
+    #    1.5, 12.2,
+    #    rf"$\xi_{{\parallel}} / \xi_{{\perp}} = {r_mean:.2f} \pm {r_sd:.2f}$",
+    #    ha="center", va="center", color=ratio_col, zorder=5,
+    #)
 
     if show_legend:
         bead_entries = (
@@ -155,26 +157,17 @@ def draw(fig, show_legend: bool = True):
                     label=rf"{_fmt_diam(d_um)} $\mu$m",
                 )
             )
-        ax.legend(
-            handles=handles,
-            loc="upper right",
-            ncol=2,
-            framealpha=0.88,
-            markerscale=0.85,
-            handlelength=1.0,
-            handletextpad=0.35,
-            columnspacing=0.7,
-            facecolor=bg_col,
-        )
+        #ax.legend(handles=handles, loc="upper right", ncol=2, framealpha=0.88, markerscale=0.85, handlelength=1.0, handletextpad=0.35, columnspacing=0.7, facecolor=bg_col,)
 
-    ax.set_xticks([0, 1])
+    ax.set_xticks([0, 1, 2])
     ax.set_xticklabels([
         "Parallel\n" + r"$\xi_{\parallel}$",
+        "Isotropic\n" + r"$\xi_{\mathrm{iso}}$",
         "Perpendicular\n" + r"$\xi_{\perp}$",
     ])
     for tick_label, (_, _, _, _, _, text_col, _) in zip(ax.get_xticklabels(), categories):
         tick_label.set_color(text_col)
-    ax.set_xlim(-0.55, 1.55)
+    ax.set_xlim(-0.55, 2.55)
     ax.set_ylim(-0.6, 19.8)
     ax.set_yticks([0, 4, 8, 12, 16])
     ax.set_ylabel(r"Correlation Length $\xi$ [$\mu\mathrm{m}$]")
