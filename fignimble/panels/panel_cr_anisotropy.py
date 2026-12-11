@@ -83,7 +83,7 @@ def draw(fig):
 
     def _lbl(prefix: str, sym: str) -> str:
         if prefix in xi_vals and np.isfinite(xi_vals[prefix]):
-            return rf"${sym}(r)$ ($\xi_{{{prefix.split('_')[1]}}} = {xi_vals[prefix]:.1f}\,\mu\mathrm{{m}}$)"
+            return rf"${sym}(r)$ "
         return rf"${sym}(r)$"
 
     specs = [
@@ -92,7 +92,7 @@ def draw(fig):
         ("c_perp", c_perp, "^", _lbl("c_perp", r"C_{\perp}")),
     ]
 
-    ax.axhline(1.0 / np.e, color=ref_col, linestyle="-.", alpha=0.7, zorder=1, label=r"$1/e$")
+    #ax.axhline(1.0 / np.e, color=ref_col, linestyle="-.", alpha=0.7, zorder=1, label=r"$1/e$")
     for prefix, col, marker, label in specs:
         m = sub[f"{prefix}_mean"].to_numpy(dtype=float)
         s = sub[f"{prefix}_sem"].to_numpy(dtype=float)
@@ -110,7 +110,8 @@ def draw(fig):
 
     ax.set_yscale("log")
     ax.set_xlim(0.0, 10.0)
-    ax.set_ylim(2.5e-2, 1.15)
+    ax.set_ylim(1e-1, 1.15)
     ax.set_xlabel(r"Distance $r$ [$\mu\mathrm{m}$]")
     ax.set_ylabel(r"Orientation Correlation $C(r)$")
     ax.legend(loc="lower left", framealpha=0.88, handlelength=1.5, facecolor=bg_col)
+    #ax.grid()

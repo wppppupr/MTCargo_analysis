@@ -102,11 +102,36 @@ def get_mt_bead_style(d_um=None, bead_name=None):
     )
 
 
+# APS publication figure column widths (mm) & raster resolution guidelines
+APS_SINGLE_COL_MM = 86.0     # ~8.5-8.6 cm (3 3/8 in)
+APS_ONE_HALF_COL_MM = 128.0  # 1.5-column width
+APS_DOUBLE_COL_MM = 178.0    # ~17-18 cm (2-column width)
+APS_MIN_DPI = 300
+APS_EXPORT_DPI = 600
+
+
 if _HAS_FIGNIMBLE:
     STYLE = Style(
         font="Arial",
-        size=7,
-        linewidth=0.6,
-        labels=Labels(format="({})", case="lower", size=8, weight="bold"),
-        palette=ACTIVE_PALETTE, despine=True,
+        size=8,            # cap height ~2.02 mm >= 2 mm APS minimum (7-9 pt range)
+        min_font=7,
+        linewidth=0.9,     # axes & frames 0.75-1.2 pt (>= 0.5 pt min)
+        min_dpi=APS_MIN_DPI,
+        labels=Labels(format="({})", case="lower", size=9, weight="bold"),
+        palette=ACTIVE_PALETTE,
+        despine=True,
+        rc={
+            "lines.linewidth": 1.5,        # data curves 1.2-2.0 pt (>= 0.5 pt min)
+            "lines.markersize": 4.0,       # diameter ~1.41 mm >= 1 mm guideline
+            "lines.markeredgewidth": 0.6,  # >= 0.5 pt
+            "patch.linewidth": 0.9,
+            "errorbar.capsize": 2.5,
+            "xtick.major.size": 3.0,
+            "ytick.major.size": 3.0,
+            "figure.dpi": APS_MIN_DPI,
+            "savefig.dpi": APS_EXPORT_DPI,
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
+            "svg.fonttype": "none",
+        },
     )

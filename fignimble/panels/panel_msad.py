@@ -61,5 +61,5 @@ def draw(fig):
     ax.text(140, 30, r"$\propto \Delta t^{1.0}$", color=guide_color)
 
     ax.legend(loc="upper left", framealpha=0.88, markerscale=0.8, handlelength=1.4)
-    ax.set(xlim=(4.0, 1000.0), ylim=(1.0, 2e3), xscale="log", yscale="log",
+    ax.set(xlim=(4.0, 200.0), ylim=(1.0, 2e3), xscale="log", yscale="log",
            xlabel=r"Lag time $\Delta t$ [s]", ylabel=r"MSAD $\langle (\Delta \theta)^2 \rangle$ [$\mathrm{rad}^2$]")

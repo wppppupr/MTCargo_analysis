@@ -204,17 +204,17 @@ def draw(fig):
             )
         )
 
-    ax.legend(
-        handles=handles,
-        loc="lower left",
-        ncol=2,
-        framealpha=0.88,
-        markerscale=0.85,
-        handlelength=1.0,
-        handletextpad=0.35,
-        columnspacing=0.7,
-        facecolor=bg_col,
-    )
+    #ax.legend(
+    #    handles=handles,
+    #    loc="lower left",
+    #    ncol=2,
+    #    framealpha=0.88,
+    #    markerscale=0.85,
+    #    handlelength=1.0,
+    #    handletextpad=0.35,
+    #    columnspacing=0.7,
+    #    facecolor=bg_col,
+    #)
 
     ax.set_xticks([0, 1])
     ax.set_xticklabels(["Nematic\n" + r"$S_{\mathrm{global}}$", "Polar\n" + r"$\Phi_{\mathrm{global}}$"])

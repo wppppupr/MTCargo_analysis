@@ -42,7 +42,7 @@ def source_data():
     return pd.read_csv(csv_path)
 
 
-def draw(fig, smooth_sigma_bins: float = 1.0, show_legend: bool = True):
+def draw(fig, smooth_sigma_bins: float = 1.0, show_legend: bool = False):
     """Draw MT flow orientation radar chart relative to the nematic axis."""
     ax = fig.add_subplot(111, projection="polar")
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)

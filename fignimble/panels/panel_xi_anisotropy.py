@@ -170,7 +170,7 @@ def draw(fig, show_legend: bool = True):
     ax.set_xlim(-0.55, 2.55)
     ax.set_ylim(-0.6, 19.8)
     ax.set_yticks([0, 4, 8, 12, 16])
-    ax.set_ylabel(r"Correlation Length $\xi$ [$\mu\mathrm{m}$]")
+    ax.set_ylabel(r"$\xi$ [$\mu\mathrm{m}$]")
 
 
 def draw_curves(fig):

@@ -205,6 +205,9 @@ def load_strict_active_particles() -> set:
       - 粒子直下フローが健全に取得可能
     """
     csv_candidates = [
+        Path("/Volumes/data/Sasaki/MTsingleBeads/figure/cos_decomposition/cos_i_cargo_individual_stats.csv"),
+        Path("/Volumes/data-1/Sasaki/MTsingleBeads/figure/cos_decomposition/cos_i_cargo_individual_stats.csv"),
+        Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/cos_decomposition/cos_i_cargo_individual_stats.csv"),
         Path(__file__).resolve().parent.parent / "strict_active_particles.csv",
         Path(__file__).resolve().parent.parent / "figure" / "cos_decomposition" / "cos_i_cargo_individual_stats.csv",
         Path(__file__).resolve().parent.parent / "figure" / "chi_vs_radius" / "cos_vs_radius_particle_summary.csv",
