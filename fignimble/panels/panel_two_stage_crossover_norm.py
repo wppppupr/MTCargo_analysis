@@ -4,6 +4,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CSV_CANDIDATES = [
+    Path("/Volumes/data/Sasaki/MTsingleBeads/figure/per_point_v_dot_u/k1_and_excess_pinning_summary.csv"),
+    ROOT / "figure" / "per_point_v_dot_u" / "k1_and_excess_pinning_summary.csv",
     ROOT / "figure" / "k1_and_excess_pinning_summary.csv",
     ROOT / "k1_and_excess_pinning_summary.csv",
 ]

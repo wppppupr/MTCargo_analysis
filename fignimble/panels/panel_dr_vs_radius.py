@@ -7,6 +7,7 @@ CSV_CANDIDATES = [
     Path("/Volumes/data/Sasaki/MTsingleBeads/figure/msad/dr_vs_cargo_radius_summary.csv"),
     Path("/mnt/NAS-Ebanaru/sasaki/MTsingleBeads/figure/msad/dr_vs_cargo_radius_summary.csv"),
     ROOT / "figure" / "msad" / "dr_vs_cargo_radius_summary.csv",
+    ROOT / "figure" / "msd" / "dr_vs_cargo_radius_summary.csv",
 ]
 
 
