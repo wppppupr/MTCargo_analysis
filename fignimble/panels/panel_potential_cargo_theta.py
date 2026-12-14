@@ -31,14 +31,14 @@ def _fmt_diam(d_um: float) -> str:
     return f"{v:.2f}"
 
 
-def source_data():
+def source_data(show_legend=False, axis_labels=True):
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:
         return pd.DataFrame()
     return pd.read_csv(csv_path)
 
 
-def draw_on_ax(ax, df: pd.DataFrame):
+def draw_on_ax(ax, df: pd.DataFrame, show_legend=False, axis_labels=True):
     """Draw observed cargo effective potential U_cargo(theta) with 95% CI on a provided Axes."""
     dark = is_dark()
     ref_col = "#bbbbbb" if dark else "#555555"
@@ -77,22 +77,24 @@ def draw_on_ax(ax, df: pd.DataFrame):
     ax.set_xlim(-np.pi, np.pi)
     ax.set_xticks([-np.pi, -0.5 * np.pi, 0.0, 0.5 * np.pi, np.pi])
     ax.set_xticklabels([r"$-\pi$", r"$-\pi/2$", r"$0$", r"$\pi/2$", r"$\pi$"])
-    ax.set_ylim(-3.1, 5.6)
-    ax.set_xlabel(r"Relative Angle $\theta = \theta_{\mathbf{v}} - \theta_{\mathbf{u}}$ [rad]")
-    ax.set_ylabel(r"Cargo Potential $\tilde{U}_{\mathrm{cargo}}(\theta)$")
-    ax.legend(
-        loc="upper center",
-        ncol=2,
-        framealpha=0.88,
-        markerscale=0.85,
-        handlelength=1.4,
-        columnspacing=0.9,
-        facecolor=bg_col,
-    )
+    ax.set_ylim(-2,1.5)#ax.set_ylim(-3.1, 5.6)
+    if axis_labels:
+        ax.set_xlabel(r"Relative Angle $\theta = \theta_{\mathbf{v}} - \theta_{\mathbf{u}}$ [rad]")
+        ax.set_ylabel(r"Cargo Potential $\tilde{U}_{\mathrm{cargo}}(\theta)$")
+    if show_legend:
+        ax.legend(
+            loc="upper center",
+            ncol=2,
+            framealpha=0.88,
+            markerscale=0.85,
+            handlelength=1.4,
+            columnspacing=0.9,
+            facecolor=bg_col,
+        )
 
 
-def draw(fig):
-    """Draw observed cargo dimensionless potential U_cargo(theta)."""
+def draw(fig, show_legend=False, axis_labels=True):
+    """Draw observed cargo effective potential U_cargo(theta)."""
     ax = fig.add_subplot(111)
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:
@@ -104,4 +106,4 @@ def draw(fig):
         ax.set_axis_off()
         return
 
-    draw_on_ax(ax, pd.read_csv(csv_path))
+    draw_on_ax(ax, pd.read_csv(csv_path), show_legend=show_legend, axis_labels=axis_labels)

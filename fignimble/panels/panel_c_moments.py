@@ -3,8 +3,11 @@
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from matplotlib.artist import Artist
 from matplotlib.lines import Line2D
+from matplotlib.text import Text
 from matplotlib.ticker import NullFormatter
+from matplotlib.transforms import Affine2D
 from style import METRIC_PALETTE
 
 try:
@@ -35,14 +38,57 @@ CSV_CANDIDATES = [
 ]
 
 
-def source_data(x_mode="xi", xscale="log", xlim=None, yscale="linear", ylim=None, show_guides=False):
+def _resolve_label_transform(ax):
+    return ax.yaxis.label.get_transform()
+
+
+class _TwoColYLabel(Artist):
+    """Draw a two-column rotated y-axis label with distinct colors aligned to ax.yaxis.label."""
+
+    def __init__(self, ax, line1: str, color1: str, line2: str, color2: str, linespacing: float = 1.18):
+        super().__init__()
+        self._ax = ax
+        self._linespacing = linespacing
+        self._t1 = Text(0, 0, line1, color=color1, rotation=90, ha="center", va="bottom", clip_on=False)
+        self._t2 = Text(0, 0, line2, color=color2, rotation=90, ha="center", va="bottom", clip_on=False)
+        self.set_zorder(3)
+
+    def _sync(self, renderer) -> None:
+        lbl = self._ax.yaxis.label
+        fp = lbl.get_fontproperties()
+        x, y = lbl.get_position()
+        trans = _resolve_label_transform(self._ax)
+
+        for t in (self._t1, self._t2):
+            t.set_figure(self._ax.figure)
+            t.set_fontproperties(fp)
+            t.set_rotation(lbl.get_rotation())
+            t.set_ha(lbl.get_ha())
+            t.set_va(lbl.get_va())
+
+        self._t2.set_position((x, y))
+        self._t2.set_transform(trans)
+        bb2 = self._t2.get_window_extent(renderer)
+
+        self._t1.set_position((x, y))
+        self._t1.set_transform(trans + Affine2D().translate(-bb2.width * self._linespacing, 0.0))
+
+    def draw(self, renderer) -> None:
+        if not self.get_visible():
+            return
+        self._sync(renderer)
+        self._t1.draw(renderer)
+        self._t2.draw(renderer)
+
+
+def source_data(x_mode="xi", xscale="log", xlim=None, yscale="linear", ylim=None, show_guides=False, show_legend=True, axis_labels=True):
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:
         return pd.DataFrame()
     return sort_df_by_x_mode(pd.read_csv(csv_path), x_mode=x_mode)
 
 
-def draw(fig, x_mode="xi", xscale="log", xlim=None, yscale="linear", ylim=None, show_guides=False):
+def draw(fig, x_mode="xi", xscale="log", xlim=None, yscale="linear", ylim=None, show_guides=False, show_legend=True, axis_labels=True):
     """Draw single-axis 1st and 2nd moments (m1 = <cos theta>, m2 = <cos 2theta>) with direct labels."""
     if yscale not in ("linear", "log"):
         raise ValueError(f"Unknown yscale: {yscale!r} (expected 'linear' or 'log')")
@@ -145,22 +191,23 @@ def draw(fig, x_mode="xi", xscale="log", xlim=None, yscale="linear", ylim=None, 
         ])
         legend_ncol = 2
 
-    ax.legend(
-        handles=handles,
-        loc="upper right",
-        ncol=legend_ncol,
-        frameon=False,
-        markerscale=0.85,
-        handlelength=1.4,
-        handletextpad=0.35,
-        columnspacing=0.75,
-        labelspacing=0.25,
-        borderpad=0.1,
-    )
+    if show_legend:
+        ax.legend(
+            handles=handles,
+            loc="upper right",
+            ncol=legend_ncol,
+            frameon=False,
+            markerscale=0.85,
+            handlelength=1.4,
+            handletextpad=0.35,
+            columnspacing=0.75,
+            labelspacing=0.25,
+            borderpad=0.1,
+        )
 
     set_log_x_axis(
         ax, x_mode, xlabel, xlim_xi=(0.09, 6.4), xlim_xi_perp=(0.095, 10.5),
-        xscale=xscale, xlim=xlim,
+        xscale=xscale, xlim=xlim, axis_labels=axis_labels,
     )
     if yscale == "log":
         ax.set_yscale("log")
@@ -168,4 +215,18 @@ def draw(fig, x_mode="xi", xscale="log", xlim=None, yscale="linear", ylim=None, 
         ax.yaxis.set_minor_formatter(NullFormatter())
     else:
         ax.set_ylim(*(tuple(ylim) if ylim is not None else (-0.22, 0.50)))
-    ax.set_ylabel("Moments")
+    if axis_labels:
+        ax.set_ylabel(
+            r"$\langle \cos\theta \rangle$" + "\n" + r"$\langle \cos 2\theta \rangle$",
+            color="none",
+            alpha=0.0,
+        )
+        ax.add_artist(
+            _TwoColYLabel(
+                ax,
+                r"$\langle \cos\theta \rangle$",
+                c1,
+                r"$\langle \cos 2\theta \rangle$",
+                c2,
+            )
+        )

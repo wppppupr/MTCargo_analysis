@@ -28,14 +28,14 @@ def _fmt_diam(d_um: float) -> str:
     return f"{v:.2f}"
 
 
-def source_data(yscale="linear"):
+def source_data(yscale="linear", show_legend=False, axis_labels=True):
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:
         return pd.DataFrame()
     return pd.read_csv(csv_path)
 
 
-def draw(fig, yscale="linear"):
+def draw(fig, yscale="linear", show_legend=False, axis_labels=True):
     """Draw cargo relative-angle distribution P(theta) used for D_KL (B = 36 bins)."""
     ax = fig.add_subplot(111)
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
@@ -84,7 +84,9 @@ def draw(fig, yscale="linear"):
         ax.set_yscale("log")
         ax.set_ylim(1e-3, 5.0)
     else:
-        ax.set_ylim(0.0, 3.1)
-    ax.set_xlabel(r"Relative angle $\theta = \theta_{\mathbf{v}} - \theta_{\mathbf{u}}$ [rad]")
-    ax.set_ylabel(r"Probability density $P(\theta)$ [$\mathrm{rad}^{-1}$]")
-    ax.legend(loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4)
+        ax.set_ylim(0,1)#ax.set_ylim(0.0, 3.1)
+    if axis_labels:
+        ax.set_xlabel(r"Relative angle $\theta = \theta_{\mathbf{v}} - \theta_{\mathbf{u}}$ [rad]")
+        ax.set_ylabel(r"Probability density $P(\theta)$ [$\mathrm{rad}^{-1}$]")
+    if show_legend:
+        ax.legend(loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4)

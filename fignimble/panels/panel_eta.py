@@ -40,14 +40,14 @@ def _fmt_diam(d_um: float) -> str:
     return f"{v:.2f}"
 
 
-def source_data(yscale="linear", x_mode="xi", xscale="log", xlim=None):
+def source_data(yscale="linear", x_mode="xi", xscale="log", xlim=None, show_legend=False, axis_labels=True):
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
     if csv_path is None:
         return pd.DataFrame()
     return sort_df_by_x_mode(pd.read_csv(csv_path), x_mode=x_mode)
 
 
-def draw(fig, yscale="linear", x_mode="xi", xscale="log", xlim=None):
+def draw(fig, yscale="linear", x_mode="xi", xscale="log", xlim=None, show_legend=False, axis_labels=True):
     """Draw model-free information transfer efficiency eta = D_KL / D_MT vs 2R_c / xi (or xi_perp)."""
     ax = fig.add_subplot(111)
     csv_path = next((p for p in CSV_CANDIDATES if p.exists()), None)
@@ -133,7 +133,15 @@ def draw(fig, yscale="linear", x_mode="xi", xscale="log", xlim=None):
 
     set_log_x_axis(
         ax, x_mode, xlabel, xlim_xi=(0.09, 7.2), xlim_xi_perp=(0.095, 10.5),
-        xscale=xscale, xlim=xlim,
+        xscale=xscale, xlim=xlim, axis_labels=axis_labels,
     )
-    ax.set_ylabel(r"Information Transfer Efficiency $\eta$")
-    #ax.legend(handles=handles, loc="upper center", framealpha=0.88, markerscale=0.85, handlelength=1.4)
+    if axis_labels:
+        ax.set_ylabel(r"Information Transfer Efficiency $\eta$")
+    if show_legend:
+        ax.legend(
+            handles=handles,
+            loc="upper center",
+            framealpha=0.88,
+            markerscale=0.85,
+            handlelength=1.4,
+        )

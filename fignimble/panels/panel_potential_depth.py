@@ -69,14 +69,14 @@ def _fmt_diam(d_um: float) -> str:
     return f"{v:.2f}"
 
 
-def source_data(yscale="linear", show_fit=False, x_mode="xi", xscale="log", xlim=None):
+def source_data(yscale="linear", show_fit=False, x_mode="xi", xscale="log", xlim=None, show_legend=False, axis_labels=True):
     csv_path = _resolve_csv(CSV_CANDIDATES)
     if csv_path is None:
         return pd.DataFrame()
     return sort_df_by_x_mode(pd.read_csv(csv_path), x_mode=x_mode)
 
 
-def draw(fig, yscale="linear", show_fit=False, x_mode="xi", xscale="log", xlim=None):
+def draw(fig, yscale="linear", show_fit=False, x_mode="xi", xscale="log", xlim=None, show_legend=False, axis_labels=True):
     """Draw empirical Delta U_tilde_eff vs 2R_c / xi (or 2R_c / xi_perp) with optional exponential decay fit."""
     ax = fig.add_subplot(111)
     csv_path = _resolve_csv(CSV_CANDIDATES)
@@ -241,13 +241,22 @@ def draw(fig, yscale="linear", show_fit=False, x_mode="xi", xscale="log", xlim=N
     ax.set_ylim(y_bot, y_top)
     set_log_x_axis(
         ax, x_mode, xlabel, xlim_xi=(0.09, 7.2), xlim_xi_perp=(0.095, 10.5),
-        xscale=xscale, xlim=xlim,
+        xscale=xscale, xlim=xlim, axis_labels=axis_labels,
     )
-    ax.set_ylabel(r"Effective Potential Depth $\Delta\tilde{U}_{\mathrm{eff}}$")
-    #ax.legend(handles=handles, loc="upper right", framealpha=0.88, markerscale=0.85, handlelength=1.4, facecolor=bg_col, fontsize=6.2)
+    if axis_labels:
+        ax.set_ylabel(r"Effective Potential Depth $\Delta\tilde{U}_{\mathrm{eff}}$")
+    if show_legend:
+        ax.legend(
+            handles=handles,
+            loc="upper right",
+            framealpha=0.88,
+            markerscale=0.85,
+            handlelength=1.4,
+            facecolor=bg_col,
+        )
 
 
-def draw_decomposition(fig):
+def draw_decomposition(fig, show_legend=True, axis_labels=True):
     """Draw empirical barrier vs GvM barrier and polar/nematic decomposition."""
     ax = fig.add_subplot(111)
     csv_path = _resolve_csv(DECOMP_CSV_CANDIDATES)
@@ -297,12 +306,14 @@ def draw_decomposition(fig):
 
     ax.set_xscale("log")
     ax.set_xlim(0.09, 6.6)
-    ax.set_xlabel(r"Dimensionless Cargo Diameter $2R_c / \xi$")
-    ax.set_ylabel(r"Effective Potential Depth $\Delta\tilde{U}_{\mathrm{eff}}$")
-    ax.legend(
-        loc="upper right",
-        framealpha=0.88,
-        markerscale=0.85,
-        handlelength=1.4,
-        facecolor=bg_col,
-    )
+    if axis_labels:
+        ax.set_xlabel(r"Dimensionless Cargo Diameter $2R_c / \xi$")
+        ax.set_ylabel(r"Effective Potential Depth $\Delta\tilde{U}_{\mathrm{eff}}$")
+    if show_legend:
+        ax.legend(
+            loc="upper right",
+            framealpha=0.88,
+            markerscale=0.85,
+            handlelength=1.4,
+            facecolor=bg_col,
+        )

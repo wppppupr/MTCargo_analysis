@@ -101,6 +101,7 @@ def set_log_x_axis(
     xlim_x_eff: tuple[float, float] = (0.095, 1.18),
     xscale: str = "log",
     xlim: tuple[float, float] | None = None,
+    axis_labels: bool = True,
 ) -> None:
     """Configure x-axis scale ('log' or 'linear') and limits cleanly."""
     if xscale not in ("log", "linear"):
@@ -127,4 +128,5 @@ def set_log_x_axis(
     ax.set_xlim(*resolved_xlim)
     if xscale == "log":
         ax.xaxis.set_minor_formatter(NullFormatter())
-    ax.set_xlabel(xlabel)
+    if axis_labels:
+        ax.set_xlabel(xlabel)

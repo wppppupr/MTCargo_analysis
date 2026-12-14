@@ -117,7 +117,7 @@ if _HAS_FIGNIMBLE:
         min_font=7,
         linewidth=0.9,     # axes & frames 0.75-1.2 pt (>= 0.5 pt min)
         min_dpi=APS_MIN_DPI,
-        labels=Labels(format="({})", case="lower", size=9, weight="bold"),
+        labels=Labels(format="({})", case="lower", size=9, weight="bold", dx=-0.1, dy=-3.5),
         palette=ACTIVE_PALETTE,
         despine=True,
         rc={
