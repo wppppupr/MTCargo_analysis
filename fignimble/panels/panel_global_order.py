@@ -122,8 +122,8 @@ def draw(fig):
     ref_col = "#bbbbbb" if dark else "#555555"
     bg_col = "black" if dark else "white"
 
-    ax.axhline(1.0, color=ref_col, linestyle=":", alpha=0.55, zorder=0)
-    ax.axhline(0.0, color="#888888", linestyle="-", alpha=0.35, zorder=0)
+    #ax.axhline(1.0, color=ref_col, linestyle=":", alpha=0.55, zorder=0)
+    #ax.axhline(0.0, color="#888888", linestyle="-", alpha=0.35, zorder=0)
 
     diams = df["diameter_um"].to_numpy(dtype=float)
     if dark:
@@ -221,6 +221,6 @@ def draw(fig):
     for tick_label, (_, _, _, _, _, text_col) in zip(ax.get_xticklabels(), categories):
         tick_label.set_color(text_col)
     ax.set_xlim(-0.55, 1.55)
-    ax.set_ylim(-0.04, 1.07)
+    ax.set_ylim(0, 1)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.set_ylabel("Global Order Parameter")
+    ax.set_ylabel("Order Parameter")

@@ -113,5 +113,5 @@ def draw(fig):
     ax.set_ylim(1e-1, 1.15)
     ax.set_xlabel(r"Distance $r$ [$\mu\mathrm{m}$]")
     ax.set_ylabel(r"Orientation Correlation $C(r)$")
-    ax.legend(loc="lower left", framealpha=0.88, handlelength=1.5, facecolor=bg_col)
+    #ax.legend(loc="lower left", framealpha=0.88, handlelength=1.5, facecolor=bg_col)
     #ax.grid()
